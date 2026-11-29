@@ -1,6 +1,8 @@
 ﻿"""M3 (espace partenaire) : connexion, rejeu de l'API du tableau de bord, stockage."""
+import json
 import re
 
+from vigie.base import db
 from vigie.collecte import Client
 
 PAGE_CONNEXION = "/espace/connexion"
@@ -41,8 +43,36 @@ def recuperer_statistiques(client: Client) -> dict:
     """Rejoue la requête fetch du tableau de bord et renvoie le JSON."""
     reponse = client.get(API_STATISTIQUES, headers=EN_TETES_API)
     if reponse.status_code != 200:
-        raise ErreurConnexion(f"API refusée (statut {reponse.status_code}) : {reponse.text[:200]}")
+        raise ErreurConnexion(
+            f"API refusée (statut {reponse.status_code}) : {reponse.text[:200]}"
+        )
     donnees = reponse.json()
     if not isinstance(donnees.get("annonces"), list):
         raise ErreurConnexion("réponse inattendue : clé « annonces » absente")
     return donnees
+
+
+def enregistrer_statistiques(donnees: dict) -> int:
+    """Enregistre les statistiques des annonces dans la base locale."""
+    annonces = donnees.get("annonces")
+
+    if not isinstance(annonces, list):
+        raise ValueError("La liste des annonces est invalide")
+
+    jour = db.aujourd_hui()
+    date_enregistrement = db.maintenant()
+    lignes = []
+
+    for stat in annonces:
+        if not isinstance(stat, dict) or not stat.get("annonce"):
+            continue
+
+        annonce = str(stat["annonce"]).strip().lower()
+        lignes.append({
+            "annonce": annonce,
+            "donnees": json.dumps(stat, ensure_ascii=False),
+            "jour": jour,
+            "date": date_enregistrement,
+        })
+
+    return db.enregistrer_plusieurs("stats_partenaire", lignes)
