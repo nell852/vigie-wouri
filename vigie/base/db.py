@@ -11,6 +11,7 @@ lue directement dans le schéma : relancer la Vigie le même jour ne crée jamai
 """
 from __future__ import annotations
 
+import os
 import sqlite3
 import threading
 from datetime import date, datetime
@@ -18,6 +19,12 @@ from pathlib import Path
 from typing import Any, Iterable
 
 SCHEMA = Path(__file__).with_name("schema.sql")
+# Colonnes ajoutées après la 1re version du schéma : ajoutées automatiquement aux bases existantes.
+MIGRATIONS = [
+    ("requetes", "etape", "TEXT"),
+    ("etapes", "resume", "TEXT"), ("etapes", "fichiers", "INTEGER"),
+    ("etapes", "octets", "INTEGER"), ("etapes", "requetes", "INTEGER"),
+]
 
 
 def maintenant() -> str:
@@ -39,10 +46,21 @@ class Base:
         self._cx.row_factory = sqlite3.Row
         self._cx.execute("PRAGMA journal_mode=WAL")
         self._cx.executescript(SCHEMA.read_text(encoding="utf-8"))
+        self._migrer()
         self._colonnes: dict[str, list[str]] = {}
         self._cles: dict[str, list[tuple[str, ...]]] = {}
-        self.execution: int | None = None      # fixé par l'orchestrateur (M6)
+        # Exécution et étape en cours : fixées par l'orchestrateur (M6), ou transmises à un
+        # sous-processus (Scrapy) par les variables d'environnement VIGIE_EXECUTION et VIGIE_ETAPE.
+        self.execution: int | None = int(os.environ["VIGIE_EXECUTION"]) if os.environ.get("VIGIE_EXECUTION") else None
+        self.etape: str | None = os.environ.get("VIGIE_ETAPE") or None
         self.politique = None                  # Politique de collecte partagée (vigie.collecte)
+
+    def _migrer(self) -> None:
+        for table, colonne, type_sql in MIGRATIONS:
+            existantes = {r["name"] for r in self._cx.execute(f"PRAGMA table_info({table!r})")}
+            if colonne not in existantes:
+                self._cx.execute(f"ALTER TABLE {table} ADD COLUMN {colonne} {type_sql}")
+        self._cx.commit()
 
     # ------------------------------------------------------------------ introspection du schéma
     def colonnes(self, table: str) -> list[str]:
@@ -106,9 +124,9 @@ class Base:
     # ------------------------------------------------------------------ raccourcis M1
     def journaliser_requete(self, source: str, url: str, statut: int | None, octets: int, duree_ms: int,
                             methode: str = "GET", erreur: str | None = None) -> None:
-        self.executer("INSERT INTO requetes (source, url, statut, octets, duree_ms, date, methode, erreur, execution) "
-                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                      (source, url, statut, octets, duree_ms, maintenant(), methode, erreur, self.execution))
+        self.executer("INSERT INTO requetes (source, url, statut, octets, duree_ms, date, methode, erreur, execution, "
+                      "etape) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                      (source, url, statut, octets, duree_ms, maintenant(), methode, erreur, self.execution, self.etape))
 
     def enregistrer_jeton(self, chemin: str, jeton: str, source: str, jour: str | None = None) -> None:
         self.enregistrer("controles", {"chemin": chemin, "jeton": jeton, "jour": jour or aujourd_hui(),
