@@ -1,0 +1,12 @@
+# Sauvegarde chaque jour à 8 h 00 (heure de Douala), après l'exécution de 6 h.
+
+[Unit]
+Description=Sauvegarde quotidienne de la Vigie Wouri
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Africa/Douala
+Persistent=true
+Unit=vigie-sauvegarde.service
+
+[Install]
+WantedBy=timers.target
