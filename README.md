@@ -57,15 +57,18 @@ playwright install chromium
 cp .env.example .env        # Windows PowerShell : Copy-Item .env.example .env
 ```
 Puis remplir dans `.env` : `WOURI_GROUPE=G09`, `WOURI_MOT_DE_PASSE=vigie2026` et `VIGIE_COURRIEL` (le courriel du groupe, communiqué sur le groupe).
+Chez toi, le site répond sur le port 8000 : laisse `WOURI_BASE_URL=http://127.0.0.1:8000`. Le code ne doit **jamais** écrire cette adresse en dur : en soutenance, le site tourne sur le PC de Nell, sur un autre port.
 
 ### 1.7 Lancer le site de TP chez toi
 Le site **n'est pas dans ce dépôt** et ne doit jamais y entrer. Dans le dossier `wouri_marketplace` reçu du prof :
 
-```bash
+```powershell
 pip install aiohttp pillow
-echo WOURI_GROUPE=G09 > groupe.env
+Set-Content groupe.env "WOURI_GROUPE=G09" -Encoding ascii     # PowerShell (Windows)
+# Linux / macOS / Git Bash :   echo WOURI_GROUPE=G09 > groupe.env
 python serveur.py            # puis ouvrir http://127.0.0.1:8000
 ```
+**Attention sous PowerShell** : ne crée **jamais** `groupe.env` ni `.env` avec `echo ... >`. PowerShell écrit alors en UTF-16, et le site plante avec `UnicodeDecodeError ... byte 0xff`. Pour réparer un fichier déjà créé : dans VS Code, clique en bas à droite sur « UTF-16 LE », puis « Save with Encoding » > « UTF-8 ».
 Avec le même code G09, tout le monde a les mêmes données. **Règle du TP** : la Vigie ne lit ni n'importe aucun fichier de ce dossier. Elle passe uniquement par HTTP ou par Playwright.
 
 ---
