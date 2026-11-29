@@ -1,0 +1,11 @@
+#!/bin/sh
+# Garde-fou : aucun push direct vers main. On passe par une branche et une pull request.
+while read local_ref local_sha remote_ref remote_sha; do
+    case "$remote_ref" in
+        refs/heads/main|refs/heads/master)
+            echo "Push vers main refusé. Pousse ta branche puis ouvre une pull request :" >&2
+            echo "  git push -u origin <prenom>/<sujet>" >&2
+            exit 1 ;;
+    esac
+done
+exit 0

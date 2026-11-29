@@ -1,0 +1,29 @@
+# Secrets (jamais dans Git)
+.env
+groupe.env
+*.env
+!.env.example
+
+# Données produites par la Vigie
+donnees/*.db
+donnees/*.db-*
+donnees/images/
+donnees/commons/
+donnees/captures/
+donnees/cache/
+journaux/
+rapports/
+!donnees/reference.csv
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Éditeurs / système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+scrapy==2.20.0
+playwright==1.65.2
+requests==2.34.2
+httpx2==2.16.2
+anyio==4.16.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+pillow==13.0.0
+imagehash
+pytesseract
+pytest==9.2.0

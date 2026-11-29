@@ -1,0 +1,15 @@
+#!/bin/sh
+# Garde-fou : pas de commit directement sur main, pas de secret ni d'image dans Git.
+branche=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branche" = "main" ] || [ "$branche" = "master" ]; then
+    echo "Commit sur main refusé. Crée ta branche : git switch -c <prenom>/<sujet>" >&2
+    exit 1
+fi
+interdits=$(git diff --cached --name-only --diff-filter=AM | grep -E '(^|/)(\.env|groupe\.env)$|\.(db|jpe?g|png|webp)$' | grep -v '^tests/fixtures/')
+if [ -n "$interdits" ]; then
+    echo "Fichiers interdits dans Git (secrets, base, images hors tests/fixtures) :" >&2
+    echo "$interdits" >&2
+    echo "Retire-les : git restore --staged <fichier>" >&2
+    exit 1
+fi
+exit 0
