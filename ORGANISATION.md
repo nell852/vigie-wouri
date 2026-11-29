@@ -181,7 +181,7 @@ Chacun écrit une fiche de 10 lignes par module dans `docs/modules/<module>.md` 
 
 ## 9. Mesure de la participation
 
-Le tableau de bord (`outils/suivi/`, page locale qui se met à jour toutes les 60 s) lit l'historique GitHub. Il affiche **pour chaque membre** :
+Le tableau de bord (`outils/suivi/`, page locale qui se met à jour toutes les 60 s) lit l'historique GitHub. Lancement : `python -m outils.suivi`, puis ouvrir http://127.0.0.1:8765 (il faut être connecté avec `gh auth login`). Il affiche **pour chaque membre** :
 
 | Indicateur | Rôle |
 |---|---|
