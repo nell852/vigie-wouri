@@ -7,6 +7,8 @@ groupe.env
 # Données produites par la Vigie
 donnees/*.db
 donnees/*.db-*
+donnees/*.sqlite
+donnees/*.log
 donnees/images/
 donnees/commons/
 donnees/captures/
