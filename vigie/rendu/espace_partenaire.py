@@ -1,0 +1,48 @@
+﻿"""M3 (espace partenaire) : connexion, rejeu de l'API du tableau de bord, stockage."""
+import re
+
+from vigie.collecte import Client
+
+PAGE_CONNEXION = "/espace/connexion"
+API_STATISTIQUES = "/espace/api/statistiques"
+
+
+class ErreurConnexion(Exception):
+    """La connexion à l'espace partenaire a échoué."""
+
+
+def lire_jeton_connexion(html: str) -> str:
+    """Extrait la valeur du champ caché « csrf » du formulaire de connexion."""
+    for balise in re.findall(r"<input[^>]*>", html):
+        if re.search(r'name="csrf"', balise):
+            valeur = re.search(r'value="([^"]*)"', balise)
+            if valeur:
+                return valeur.group(1)
+    raise ErreurConnexion("jeton csrf introuvable dans le formulaire")
+
+
+def se_connecter(client: Client, groupe: str, mot_de_passe: str) -> None:
+    """Charge le formulaire, lit le jeton, puis envoie la connexion avec le même client."""
+    page = client.get(PAGE_CONNEXION)
+    jeton = lire_jeton_connexion(page.text)
+
+    reponse = client.post(
+        PAGE_CONNEXION,
+        data={"csrf": jeton, "identifiant": groupe, "mot_de_passe": mot_de_passe},
+    )
+    if reponse.status_code >= 400 or "erreur=1" in str(reponse.url):
+        raise ErreurConnexion(f"connexion refusée (statut {reponse.status_code})")
+
+
+EN_TETES_API = {"X-Requested-With": "fetch"}
+
+
+def recuperer_statistiques(client: Client) -> dict:
+    """Rejoue la requête fetch du tableau de bord et renvoie le JSON."""
+    reponse = client.get(API_STATISTIQUES, headers=EN_TETES_API)
+    if reponse.status_code != 200:
+        raise ErreurConnexion(f"API refusée (statut {reponse.status_code}) : {reponse.text[:200]}")
+    donnees = reponse.json()
+    if not isinstance(donnees.get("annonces"), list):
+        raise ErreurConnexion("réponse inattendue : clé « annonces » absente")
+    return donnees
