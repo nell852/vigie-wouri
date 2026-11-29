@@ -55,7 +55,7 @@ ETAPES: list[Etape] = [
 NOMS = [e.nom for e in ETAPES]
 # Fichiers et dossiers produits par la Vigie, supprimés par --base-vide (jamais reference.csv).
 PRODUITS = ["vigie.db", "vigie.db-wal", "vigie.db-shm", "images", "commons", "captures", "cache",
-            "miniatures", "rapports", "mesures.json"]
+            "miniatures", "rapports", "mesures"]
 
 
 class ModuleAbsent(Exception):
