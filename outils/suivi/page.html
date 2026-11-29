@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi de participation</title>
+<style>
+  :root {
+    --fond: #f5f6f8; --carte: #ffffff; --texte: #1c2330; --doux: #5f6b7c; --trait: #e3e6eb;
+    --accent: #2457c5; --ok: #1f8a4c; --alerte: #c0392b; --attention: #b7791f; --piste: #e8ecf3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fond: #11151c; --carte: #1a2029; --texte: #e6e9ef; --doux: #9aa5b4; --trait: #2a323e;
+      --accent: #6f9bff; --ok: #4cc283; --alerte: #ff6b5e; --attention: #e6b450; --piste: #262e3a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 16px; margin: 32px 0 12px; }
+  .doux { color: var(--doux); font-size: 13px; }
+  .bandeau { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 18px; }
+  .chiffre { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px; }
+  .chiffre b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .membre { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 16px; }
+  .membre h3 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; }
+  .pct { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 10px; }
+  .barre { height: 8px; background: var(--piste); border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
+  .barre > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 14px 0 0; font-size: 14px; }
+  dt { color: var(--doux); } dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .etat { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; }
+  .actif { color: var(--ok); } .calme { color: var(--attention); } .absent { color: var(--alerte); }
+  .activite { display: flex; align-items: flex-end; gap: 2px; height: 34px; margin-top: 12px; }
+  .activite span { flex: 1; min-width: 3px; background: var(--accent); opacity: .75; border-radius: 2px 2px 0 0; }
+  details { margin-top: 12px; font-size: 13px; }
+  summary { cursor: pointer; color: var(--doux); }
+  ul.taches { list-style: none; padding: 0; margin: 8px 0 0; }
+  ul.taches li { display: flex; gap: 6px; padding: 3px 0; border-top: 1px solid var(--trait); }
+  ul.taches a { color: inherit; text-decoration: none; flex: 1; }
+  ul.taches a:hover { text-decoration: underline; }
+  .livree { color: var(--ok); } .afaire { color: var(--doux); }
+  .alerte { background: var(--carte); border: 1px solid var(--alerte); border-left-width: 4px; border-radius: 8px;
+            padding: 10px 14px; margin-bottom: 8px; }
+  .ras { color: var(--ok); }
+  table { width: 100%; border-collapse: collapse; background: var(--carte); border: 1px solid var(--trait);
+          border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--trait); }
+  th { color: var(--doux); font-weight: 600; font-size: 13px; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .defile { overflow-x: auto; }
+  #erreur { color: var(--alerte); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Suivi de participation, Vigie G09</h1>
+      <div class="doux" id="depot"></div>
+    </div>
+    <div class="doux">Mis à jour <span id="maj">…</span> · prochaine actualisation dans <span id="compte">60</span> s
+      <div id="erreur"></div></div>
+  </header>
+
+  <section class="bandeau" id="equipe"></section>
+
+  <h2>Membres : points livrés sur points attribués</h2>
+  <section class="grille" id="membres"></section>
+
+  <h2>Traçabilité</h2>
+  <section id="alertes"></section>
+
+  <h2>Comparaison</h2>
+  <div class="defile"><table id="tableau"></table></div>
+
+  <h2>Comment c'est calculé</h2>
+  <p class="doux">
+    <b>Indicateur principal</b> : points livrés sur points attribués. Le barème (étiquette <code>pts-N</code>
+    de chaque issue) et le responsable (étiquette au prénom) ont été fixés <b>avant</b> le projet dans
+    ORGANISATION.md. Une tâche est livrée quand son issue est fermée, en général par la fusion de sa PR.
+    <b>Part de l'équipe</b> : points livrés par le membre sur l'ensemble des points livrés par le groupe.
+    Commits, PR, lignes, relevés de <code>reference.csv</code> et entrées du journal de bord sont des
+    indicateurs d'activité : ils éclairent l'indicateur principal sans le remplacer. Les commits de fusion
+    de PR ne sont pas comptés. Les commits « non attribués » viennent d'une identité Git (user.email) qui ne
+    correspond à aucun compte du groupe.
+  </p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...enfants) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "class" ? n.className = v : n.setAttribute(k, v);
+  for (const e of enfants) n.append(e instanceof Node ? e : document.createTextNode(String(e)));
+  return n;
+};
+const duree = (min) => min == null ? "jamais" : min < 60 ? `il y a ${min} min`
+  : min < 1440 ? `il y a ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}` : `il y a ${Math.floor(min / 1440)} j`;
+const etat = (min) => min == null ? ["absent", "aucun commit"] : min <= 120 ? ["actif", "actif"]
+  : min <= 360 ? ["calme", "calme"] : ["absent", "inactif"];
+
+function chiffre(valeur, libelle) { return el("div", {class: "chiffre"}, el("b", {}, valeur), el("span", {class: "doux"}, libelle)); }
+
+function carte(m) {
+  const [classe, libelle] = etat(m.inactif_depuis_min);
+  const barre = el("div", {class: "barre"}, el("span", {style: `width:${m.realisation}%`}));
+  const heures = Object.values(m.activite_heures);
+  const max = Math.max(1, ...heures);
+  const activite = el("div", {class: "activite", title: "commits par heure"},
+    ...heures.slice(-24).map((n) => el("span", {style: `height:${Math.max(8, 100 * n / max)}%`, title: `${n} commit(s)`})));
+  const taches = el("ul", {class: "taches"}, ...m.taches.map((t) => el("li", {},
+    el("span", {class: t.livree ? "livree" : "afaire"}, t.livree ? "✓" : "○"),
+    el("a", {href: t.url, target: "_blank", rel: "noopener"}, `#${t.numero} ${t.titre}`),
+    el("span", {class: "doux"}, `${t.points} pt`))));
+  return el("article", {class: "membre"},
+    el("h3", {}, m.prenom, el("span", {class: `etat ${classe}`}, libelle)),
+    el("div", {class: "doux"}, `@${m.login} · dernière activité ${duree(m.inactif_depuis_min)}`),
+    el("div", {class: "pct"}, `${m.realisation} %`), barre,
+    el("div", {class: "doux"}, `${m.points_livres} / ${m.points_attribues} points livrés · ${m.part_equipe} % du travail livré par l'équipe`),
+    el("dl", {},
+      el("dt", {}, "Commits (toutes branches)"), el("dd", {}, m.commits),
+      el("dt", {}, "dont intégrés dans main"), el("dd", {}, m.commits_main),
+      el("dt", {}, "PR fusionnées / ouvertes"), el("dd", {}, `${m.prs_fusionnees} / ${m.prs_ouvertes}`),
+      el("dt", {}, "Lignes ajoutées / supprimées"), el("dd", {}, `+${m.ajouts} / −${m.suppressions}`),
+      el("dt", {}, "Relevés reference.csv"), el("dd", {}, m.reference),
+      el("dt", {}, "Entrées du journal de bord"), el("dd", {}, m.journal)),
+    heures.length ? activite : el("div", {class: "doux", style: "margin-top:12px"}, "Pas encore d'activité"),
+    el("details", {}, el("summary", {}, `${m.taches.length} tâches (${m.taches.filter((t) => t.livree).length} livrées)`), taches));
+}
+
+function afficher(d) {
+  $("erreur").textContent = d.erreur ? `Dernière actualisation en erreur : ${d.erreur}` : "";
+  if (!d.membres) return;
+  $("maj").textContent = new Date(d.maj).toLocaleTimeString("fr-FR");
+  $("depot").textContent = `github.com/${d.depot} · ${d.equipe.branches.length} branche(s) : ${d.equipe.branches.join(", ")}`;
+  const e = d.equipe;
+  $("equipe").replaceChildren(
+    chiffre(`${e.points_attribues ? Math.round(100 * e.points_livres / e.points_attribues) : 0} %`, `avancement du projet (${e.points_livres} / ${e.points_attribues} pts)`),
+    chiffre(e.commits, "commits de l'équipe (hors fusions)"),
+    chiffre(e.prs_fusionnees, "pull requests fusionnées"),
+    chiffre(d.membres.filter((m) => etat(m.inactif_depuis_min)[0] === "actif").length + " / " + d.membres.length, "membres actifs (< 2 h)"));
+  $("membres").replaceChildren(...d.membres.map(carte));
+
+  const alertes = [];
+  for (const [nom, n] of Object.entries(d.alertes.commits_non_attribues))
+    alertes.push(el("div", {class: "alerte"}, `${n} commit(s) signés « ${nom} » ne sont rattachés à aucun compte du groupe : vérifier git config user.email.`));
+  for (const p of d.alertes.pushes_directs_main)
+    alertes.push(el("div", {class: "alerte"}, `Push direct sur main par @${p.auteur} le ${new Date(p.date).toLocaleString("fr-FR")} `,
+      el("a", {href: p.url, target: "_blank", rel: "noopener"}, "(voir)")));
+  $("alertes").replaceChildren(...(alertes.length ? alertes
+    : [el("p", {class: "ras"}, "Aucun problème : tous les commits sont attribués, aucun push direct sur main.")]));
+
+  const cols = [["Membre", (m) => m.prenom], ["Réalisation", (m) => `${m.realisation} %`], ["Points", (m) => `${m.points_livres}/${m.points_attribues}`],
+    ["Part équipe", (m) => `${m.part_equipe} %`], ["Commits", (m) => m.commits], ["PR fusionnées", (m) => m.prs_fusionnees],
+    ["Lignes +", (m) => m.ajouts], ["reference.csv", (m) => m.reference], ["Journal", (m) => m.journal]];
+  $("tableau").replaceChildren(
+    el("thead", {}, el("tr", {}, ...cols.map(([t]) => el("th", {}, t)))),
+    el("tbody", {}, ...d.membres.map((m) => el("tr", {}, ...cols.map(([, f], i) => el("td", i ? {class: "n"} : {}, f(m)))))));
+}
+
+let restant = 60;
+async function actualiser() {
+  try { afficher(await (await fetch("/api/suivi", {cache: "no-store"})).json()); }
+  catch (err) { $("erreur").textContent = `Serveur injoignable : ${err}`; }
+  restant = 60;
+}
+setInterval(() => { restant -= 1; $("compte").textContent = Math.max(restant, 0); if (restant <= 0) actualiser(); }, 1000);
+actualiser();
+</script>
+</body>
+</html>
