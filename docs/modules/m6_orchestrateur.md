@@ -77,7 +77,7 @@ def executer(ctx):
 ## Autres sécurités
 
 - **Verrou** `donnees/.vigie.lock` : il empêche deux exécutions simultanées, par exemple le timer et un lancement manuel. Un verrou laissé par un processus mort est repris automatiquement. Sous Windows, l'existence du processus est testée sans `os.kill`, qui le **terminerait**.
-- **`--base-vide`** supprime `vigie.db`, `images/`, `commons/`, `captures/`, `cache/`, `miniatures/`, `rapports/` et `mesures.json`. Il **ne touche jamais `reference.csv`**.
+- **`--base-vide`** supprime `vigie.db`, `images/`, `commons/`, `captures/`, `cache/`, `miniatures/`, `rapports/` et `mesures/`. Il **ne touche jamais `reference.csv`**.
 - **Alerte** : si la collecte échoue, un message `CRITICAL` « ALERTE » est écrit, puis `vigie.exploitation.alerte.alerter()` est appelé (volet ASI). Le code de sortie vaut 1, ce qui permet à systemd de déclencher son `OnFailure`.
 
 ## Questions probables du prof
