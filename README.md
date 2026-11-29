@@ -7,12 +7,12 @@ Plateforme qui collecte chaque jour les annonces de Wouri Marketplace et leurs i
 
 ## Membres
 
-| Membre | Rôle | Relit le travail de |
-|---|---|---|
-| Nell (chef) | M1 collecte commune, schéma de la base, M6 orchestrateur, volet ASI | Mylène |
-| Evra | M2 Scrapy, partie optionnelle (vision) | Nell |
-| Sammy | M3 captures, M5 OCR, volet IA, rapport | Evra |
-| Mylène | M4 téléchargeur, Commons, volet cyber | Sammy |
+| Membre | Rôle |
+|---|---|
+| Nell (chef) | M1 collecte commune, schéma de la base, M6 orchestrateur, volet ASI. **Valide et fusionne toutes les pull requests.** |
+| Evra | M2 Scrapy, partie optionnelle (vision) |
+| Sammy | M3 captures, M5 OCR, volet IA, rapport |
+| Mylène | M4 téléchargeur, Commons, volet cyber |
 
 ---
 
@@ -111,14 +111,16 @@ git push -u origin evra/pagination
 ### Étape 6 : ouvrir la pull request
 1. Sur GitHub, bouton **Compare & pull request**.
 2. Dans la description : `Closes #<numéro de l'issue>` (l'issue se fermera toute seule à la fusion).
-3. **Reviewers** (à droite) : ton relecteur, selon le tableau des membres.
+3. **Reviewers** (à droite) : **nell852**.
 4. Coche la liste de vérification du modèle.
-5. Préviens sur le groupe : `PR #12 prête, @Sammy relis stp`.
+5. Préviens sur le groupe : `PR #12 prête`.
 
-### Étape 7 : relecture et fusion
-- Le relecteur lit le code, pose ses questions en commentaire et **approuve** (Review changes > Approve).
-- Après l'approbation, et quand le contrôle `tests` est vert, l'auteur fusionne avec **« Create a merge commit »**. **Jamais « Squash and merge »** : il écrase tous tes commits en un seul.
-- Puis **Delete branch** sur GitHub.
+### Étape 7 : validation et fusion (par Nell)
+- **Seul Nell valide et fusionne les pull requests**, à chaque point d'avancement (toutes les 2 h) ou plus tôt si possible.
+- S'il demande une correction en commentaire : corrige sur la **même branche**, commite et pousse. La PR se met à jour toute seule.
+- Nell fusionne avec **« Create a merge commit »** quand le contrôle `tests` est vert. **Jamais « Squash and merge »** : il écraserait tous tes commits en un seul, et ta participation serait sous-comptée.
+- Il supprime ensuite la branche sur GitHub.
+- **Ne fusionne pas toi-même ta PR**, même si GitHub te le permet.
 
 ### Étape 8 : nettoyer chez toi et passer à la tâche suivante
 ```bash
@@ -160,7 +162,7 @@ Ensuite active les garde-fous (section 1.4).
 L'adresse de `git config user.email` ne correspond pas à ton compte GitHub. Corrige-la (section 1.3), puis préviens Nell pour le reste. Sur une branche non fusionnée, `git commit --amend --reset-author` corrige le dernier commit.
 
 ### J'ai besoin de modifier un fichier qui n'est pas à moi
-Les fichiers `vigie/base/schema.sql`, `vigie/config.py`, `requirements.txt` et `vigie/__main__.py` sont partagés. Fais la modification dans ta PR et **préviens le groupe**, pour que Nell la valide et qu'elle ne casse pas le travail des autres.
+Les fichiers `vigie/base/schema.sql`, `vigie/config.py`, `requirements.txt` et `vigie/__main__.py` sont partagés. Fais la modification dans ta PR et **signale-la dans sa description**, pour que Nell vérifie qu'elle ne casse pas le travail des autres.
 
 ### On a travaillé à deux sur le même code
 Ajoute à la fin du message de commit, après une ligne vide :

@@ -7,7 +7,7 @@ Soutenance **demain**. Ce document fixe qui fait quoi, comment on travaille avec
 | Règle de l'énoncé | Conséquence pour notre organisation |
 |---|---|
 | « La répartition des commits entre les membres est prise en compte. » | Chacun commite **son propre code, sous son nom**, souvent, en petits commits. |
-| « Chaque membre est interrogé sur une partie choisie par l'enseignant », avec une modification de code en direct. | Chacun maîtrise sa partie, **relit celle d'un autre** et sait lancer toute la Vigie. |
+| « Chaque membre est interrogé sur une partie choisie par l'enseignant », avec une modification de code en direct. | Chacun maîtrise sa partie, **sait expliquer celle d'un autre** (séance d'échange avant la soutenance) et sait lancer toute la Vigie. |
 | « Nouveau code de groupe et nouveau secret, Vigie relancée sur une base vide. » | Rien n'est écrit en dur. On fait **deux répétitions générales** avant la soutenance. |
 | « Un résultat non reproductible n'est pas retenu. » | Tout résultat de `resultats.md` doit sortir d'une commande. |
 | « La Vigie n'importe ni ne lit les fichiers du site. » | Le dossier du site reste **hors du dépôt**. Seuls HTTP et Playwright sont autorisés. |
@@ -129,8 +129,8 @@ vigie-wouri/
 2. **On ne pousse jamais sur `main`.** Une branche par tâche, nommée `<lettre>/<sujet>` (ex. `b/pagination`, `d/commons`).
 3. **Petits commits fréquents**, un par étape qui fonctionne. Le message est préfixé par le numéro de mission ou le volet : `m2: suit la pagination`, `cyber: débit maximal par minute du robot`. Préfixes : `m1`…`m6`, `ia`, `cyber`, `asi`, `opt`, `tests`, `docs`.
 4. **Une pull request dès qu'un morceau marche** (2 à 3 h de travail maximum), avec `Closes #<numéro de l'issue>`.
-5. **Relecture croisée obligatoire**, toujours par la même personne : **Evra relit Nell, Sammy relit Evra, Mylène relit Sammy, Nell relit Mylène**. Celui qui relit doit être capable d'expliquer la partie relue au prof.
-6. **Fusion avec « Create a merge commit »**, jamais « Squash ». Le squash écrase tous tes commits en un seul.
+5. **Nell est le seul à valider et fusionner les pull requests**, à chaque point d'avancement (toutes les 2 h) au minimum. Personne ne fusionne sa propre PR. Ainsi, aucun membre indisponible ne retarde les autres.
+6. **Fusion avec « Create a merge commit »**, jamais « Squash ». Le squash écrase tous les commits de la PR en un seul.
 7. Avant de pousser : `git pull --rebase origin main`, puis `pytest` doit passer.
 8. Travail à deux sur un même code : ajouter à la fin du message de commit `Co-authored-by: Prénom Nom <adresse>`.
 9. **Jamais dans Git** : `.env`, `groupe.env`, images, captures, `__pycache__`. La base SQLite finale est ajoutée **à la fin seulement**, dans `livrables/`.
@@ -157,12 +157,12 @@ Note : sur un dépôt privé gratuit, GitHub ne bloque pas les push directs sur 
 | T0 → T0+45 min | B, C, D | Acceptent l'invitation, clonent, configurent l'identité Git, installent les dépendances, **lancent le site chez eux** avec notre code de groupe (mêmes données pour tous). |
 | → T0+2 h 30 | A | M1 et schéma fusionnés dans `main` (**jalon critique**). |
 | → T0+2 h 30 | B, C, D | Exploration, fixtures, modèles, fonctions d'analyse, tests hors ligne. |
-| → T0+6 h | tous | Missions branchées sur M1, pull requests relues et fusionnées. |
+| → T0+6 h | tous | Missions branchées sur M1, pull requests validées et fusionnées par Nell. |
 | **T0+6 h** | A | **Intégration n° 1** : chaîne complète sur la machine de soutenance, liste des problèmes. |
 | Nuit / matin | tous | Volets IA, cyber et ASI, partie optionnelle, rapport, `reference.csv`. |
 | **Soutenance − 4 h** | tous | **Gel du code** : seulement des corrections. Plus aucune nouvelle fonctionnalité. |
 | Soutenance − 3 h | tous | **Répétition générale ×2** : nouveau code de groupe (ex. G99) et nouveau secret, base vide, `python -m vigie`, vérification des jetons. |
-| Soutenance − 1 h 30 | tous | **Échange d'explications** : chacun explique à un autre la partie qu'il a relue. |
+| Soutenance − 1 h 30 | tous | **Échange d'explications** : chacun explique sa partie au suivant (Evra → Nell, Sammy → Evra, Mylène → Sammy, Nell → Mylène). |
 | Soutenance − 1 h | A | Base finale, rapport, `resultats.md` et journal de bord assemblés, dernier commit. |
 
 Dormez quelques heures. Une démonstration ratée par fatigue coûte plus cher que la partie optionnelle.
@@ -173,7 +173,7 @@ Chaque membre doit savoir :
 
 1. lancer la Vigie entière (`python -m vigie`) et **une seule étape** (`python -m vigie --etape captures`) ;
 2. expliquer M1, que tout le monde utilise : robots.txt, Crawl-delay, Retry-After, table `requetes` ;
-3. expliquer **sa partie en détail** et **la partie qu'il a relue** ;
+3. expliquer **sa partie en détail** et **la partie qu'on lui a expliquée** lors de la séance d'échange (Evra → Nell, Sammy → Evra, Mylène → Sammy, Nell → Mylène : chacun explique sa partie au suivant) ;
 4. retrouver vite ses paramètres modifiables (constantes regroupées en haut de chaque module), pour réussir la modification en direct ;
 5. lancer `pytest` et lire un échec.
 
@@ -188,9 +188,10 @@ Le tableau de bord (`outils/suivi/`, page locale qui se met à jour toutes les 6
 | **Points livrés / points attribués** | **Indicateur principal** : une tâche compte comme livrée quand sa PR est fusionnée et son issue fermée. |
 | Commits (nombre, répartition dans le temps) | Ce que regarde le prof. |
 | Pull requests ouvertes et fusionnées | Contributions intégrées. |
-| Relectures faites | Participation au contrôle qualité. |
 | Lignes ajoutées ou supprimées | Indicatif seulement : un volume de lignes ne mesure pas la valeur. |
 | Lignes de `reference.csv`, entrées du journal | Travail hors code. |
 | Push directs sur `main` | Respect des règles. |
 
-L'indicateur principal repose sur un **barème fixé à l'avance et accepté par tous** (section 2), et non sur une appréciation après coup. Si une tâche change de mains, on réassigne l'issue, et les points suivent la tâche.
+L'indicateur principal repose sur un **barème fixé à l'avance et accepté par tous** (section 2), et non sur une appréciation après coup.
+
+**Membre indisponible.** Si un membre ne livre pas ses tâches, le chef les réattribue : l'étiquette de l'issue change de prénom, et les points suivent la tâche. Le travail repris est commité **sous le nom de celui qui le fait réellement, jamais sous le nom du membre absent**, et le journal de bord de celui qui reprend le mentionne (« reprise de #22 »). Le tableau de suivi reflète ainsi la participation réelle de chacun.

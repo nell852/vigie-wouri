@@ -7,4 +7,4 @@ Closes #
 - [ ] Aucun `.env`, image, capture ou base dans les fichiers modifiés
 - [ ] Je n'ai modifié que mes dossiers (sinon, prévenu le groupe)
 - [ ] Entrée ajoutée dans `journal/<prenom>.md`
-- [ ] Relecteur désigné : @
+- [ ] Reviewer : @nell852 (seul Nell fusionne)
