@@ -1,0 +1,29 @@
+# Sauvegarde quotidienne de la base (déclenchée par vigie-sauvegarde.timer).
+
+[Unit]
+Description=Sauvegarde quotidienne de la Vigie Wouri
+# Jamais pendant une exécution (base en cours d'écriture).
+After=vigie.service
+Conflicts=vigie.service
+OnFailure=vigie-alerte@%n.service
+
+[Service]
+Type=oneshot
+User=vigie
+Group=vigie
+ExecStart=/opt/vigie/app/deploy/sauvegarde.sh
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/var/backups/vigie
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+UMask=0077
