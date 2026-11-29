@@ -7,3 +7,6 @@
 | 29/11 22:35 | Tests M1 (30 tests, serveur factice) et essai sur le site G09 : robots.txt lu en premier, /images/originaux/ refusé, jetons enregistrés | M1 |
 | 29/11 22:55 | M6 : orchestrateur python -m vigie (étapes isolées, mesures par étape, verrou, --base-vide, alerte) + 10 tests | M6 |
 | 29/11 23:20 | Volet ASI (1/2) : mesures par étape et par catégorie, purge avec garde-fous, alerte (fichiers + webhook) + 9 tests | ASI |
+| 29/11 23:40 | Volet ASI (2/2) : timer systemd et cron, sauvegarde + test de restauration, alerte OnFailure, logrotate, installation WSL | #34 |
+| 29/11 23:55 | Aide au groupe : connexion CSRF (Sammy), encodage de groupe.env sous PowerShell (Evra), correction du README | #35 |
+| 30/11 00:25 | Suivi de l'avancement du groupe ; correction des faux positifs du contrôle garde-main | garde-main |

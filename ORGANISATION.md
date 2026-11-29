@@ -27,7 +27,6 @@ Chaque tâche a un nombre de **points** qui estime sa charge. Chaque membre a en
 | A4 | **M6, orchestrateur** : une seule commande, étapes isolées, échec journalisé sans arrêt, 2ᵉ exécution le même jour sans doublon | 3 |
 | A5 | **Volet ASI** : nombre et taille des fichiers, durée des étapes, purge (captures de plus de 30 jours et annonces retirées), timer systemd ou cron, logrotate, sauvegarde quotidienne, alerte en cas d'échec (reprise du TP1) | 4 |
 | A6 | README, `.env.example`, assemblage de `resultats.md` et du journal de bord | 2 |
-| — | Tableau de bord de participation (hors barème, sert au groupe) | — |
 
 ### B : Evra : collecte Scrapy et partie optionnelle (vision)
 
@@ -111,8 +110,7 @@ vigie-wouri/
 ├── tests/  +  tests/fixtures/  chacun ses tests
 ├── donnees/reference.csv       tous
 ├── journal/<prenom>.md         chacun le sien (journal de bord)
-├── resultats.md                chacun sa section
-└── outils/suivi/               A   (tableau de bord de participation)
+└── resultats.md                chacun sa section
 ```
 
 **Règle anti-conflit** : chacun ne modifie que **ses dossiers**. Les fichiers partagés (`schema.sql`, `config.py`, `requirements.txt`, `__main__.py`) passent par A. On peut proposer une modification dans sa pull request, en le signalant sur le groupe.
@@ -181,7 +179,7 @@ Chacun écrit une fiche de 10 lignes par module dans `docs/modules/<module>.md` 
 
 ## 9. Mesure de la participation
 
-Le tableau de bord (`outils/suivi/`, page locale qui se met à jour toutes les 60 s) lit l'historique GitHub. Il affiche **pour chaque membre** :
+Le chef de groupe suit ces indicateurs à partir de l'historique GitHub (issues, commits, pull requests, contrôle `garde-main`), **pour chaque membre** :
 
 | Indicateur | Rôle |
 |---|---|
