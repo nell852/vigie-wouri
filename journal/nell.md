@@ -11,3 +11,4 @@
 | 29/11 23:55 | Aide au groupe : connexion CSRF (Sammy), encodage de groupe.env sous PowerShell (Evra), correction du README | #35 |
 | 30/11 00:25 | Suivi de l'avancement du groupe ; correction des faux positifs du contrôle garde-main | garde-main |
 | 30/11 00:40 | Répartition des 40 annonces du relevé manuel (10 par membre, lignes alternées), installation de Tesseract sur la machine de soutenance | reference |
+| 30/11 02:05 | M4 repris (Mylène bloquée) : téléchargeur asynchrone httpx2 (If-None-Match, contrôle type/taille, écriture par blocs, reprise), SHA-256, pHash, EXIF/GPS, jetons EXIF + correction du 304 dans ClientAsync | M4 |
