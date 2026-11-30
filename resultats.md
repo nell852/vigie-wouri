@@ -110,7 +110,7 @@ Commande : `python -m vigie --etape lecture`. Tests : `pytest tests/test_lecture
 |---|---|
 | Une seule commande | `python -m vigie` : 11 étapes enchaînées (`python -m vigie --liste`) |
 | Étape en échec journalisée, sans arrêter les suivantes | testé (`test_etape_en_echec_n_interrompt_pas_les_suivantes`) ; statut `partiel`, alerte si la collecte échoue |
-| Tests sans le site | **163 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
+| Tests sans le site | **166 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
 | 2e exécution le même jour sans doublon | exécutions n° 1 et n° 2 : 160 annonces, 975 photos, 325 images, 623 jetons dans les deux cas ; testé (`test_seconde_execution_meme_jour_sans_doublon`) |
 | Rapport à chaque exécution | `donnees/rapports/rapport-dernier.html` + miniatures (nombres, annonces signalées avec capture, doublons, photos GPS, crédits Commons, erreurs) |
 | Répétition de la soutenance | `python outils/repetition.py --groupe G42 --secret … --sauf vision` (nouveau code, nouveau secret, base vide) |
@@ -129,7 +129,8 @@ Commande : `python -m vigie --etape lecture`. Tests : `pytest tests/test_lecture
 La Vigie utilise le **recadrage du bandeau** (`MEILLEUR`, `vigie/lecture/pretraitements.py`).
 
 **Il trouve 3 fraudes de plus.** Sur les 160 annonces, sans prétraitement, l'OCR ne voyait pas le bandeau de a0031, a0086 et a0104 et lisait le prix de la fiche : il les déclarait conformes. Vérifié à l'œil. Ces trois annonces ne sont pas dans l'échantillon : un bon taux sur 50 annonces ne garantit pas qu'on n'en rate aucune.
-**Limite.** Le seuil de binarisation du bandeau (130, stable de 125 à 155) a été réglé sur les mêmes annonces que celles qui mesurent le taux, augmentées de 5 bandeaux vérifiés à l'œil : 100 % est donc optimiste.
+**Vérification sur un autre groupe.** Répétition avec le code fictif G97 (148 annonces, 24 bandeaux relevés à l'œil), jamais vu pendant le premier réglage : la première version (une seule inclinaison) lisait 21 bandeaux sur 24 et ratait 2 fraudes sur 9, contre 4 ratées pour l'OCR brut. Les petits bandeaux ne penchent pas du même côté : trois inclinaisons sont maintenant essayées (`INCLINAISONS`), puis la capture entière. Résultat : 24 sur 24, et toujours 50 sur 50 sur G09.
+**Limite.** Les réglages (seuil 130, inclinaisons) ont été ajustés sur ces deux jeux : le taux sur un troisième code peut être plus bas.
 Commande : `python -m vigie.lecture.pretraitements`. Tests : `pytest tests/test_lecture_pretraitements.py`.
 
 ### Détection des annonces suspectes (Sammy)

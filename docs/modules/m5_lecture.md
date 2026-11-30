@@ -44,7 +44,7 @@ Un caractère ambigu donne « pas de jeton », jamais un jeton inventé.
 ## Volet IA : les prétraitements (`pretraitements.py`, code de Nell) et la matrice (`evaluation.py`, code de Sammy)
 
 - **agrandissement** (× 2), **binarisation** (noir et blanc, seuil d'Otsu), **recadrage_bandeau**, et **aucun** comme témoin.
-- `recadrage_bandeau` : le bandeau est repéré par sa couleur jaune, redressé de 3 degrés, passé en noir et blanc, puis posé au-dessus de la fiche. Sans bandeau, la capture est lue telle quelle.
+- `recadrage_bandeau` : le bandeau est repéré par sa couleur jaune, redressé, passé en noir et blanc, puis posé au-dessus de la fiche. Trois inclinaisons sont essayées jusqu'à lire un prix plausible ; à défaut, ou sans bandeau, la capture est lue telle quelle.
 - Résultats : 49, 48, 47 et **50 sur 50** pour le recadrage, que la Vigie utilise.
-- Modifications simples : `SEUIL_SOMBRE`, `FACTEUR`, `INCLINAISON`, `MEILLEUR`.
+- Modifications simples : `SEUIL_SOMBRE`, `FACTEUR`, `INCLINAISONS`, `MEILLEUR`.
 - Matrice de confusion : 9 vrais positifs, 1 faux positif (a0105), 0 faux négatif, 40 vrais négatifs. Précision 90 %, rappel 100 %.

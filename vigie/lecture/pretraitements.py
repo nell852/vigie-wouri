@@ -19,7 +19,8 @@ FACTEUR = 2                                # agrandissement
 ZONE_PHOTO = (0, 0, 600, 440)              # photo principale de la fiche : c'est là que se trouve le bandeau
 COLONNE_FICHE = 590                        # la fiche (titre, prix) est à droite de cette abscisse
 BANDEAU_MIN = (100, 40)                    # largeur et hauteur minimales d'un bandeau, en pixels
-INCLINAISON = -3                           # le bandeau est penché d'environ 3 degrés
+INCLINAISONS = (-3, 2, 0)                  # degrés : essayés dans cet ordre tant que le prix du bandeau n'est pas lu
+PRIX_MIN = 100                             # en dessous, ce n'est pas un prix (0 = chiffres perdus par l'OCR)
 SEUIL_SOMBRE = 130                         # texte du bandeau : tous les canaux plus sombres (stable de 125 à 155)
 
 
@@ -58,12 +59,12 @@ def trouver_bandeau(image: Image.Image) -> tuple[int, int, int, int] | None:
     return int(colonnes[0]), int(lignes[0]), int(colonnes[-1]) + 1, int(lignes[-1]) + 1
 
 
-def recadrage_bandeau(image: Image.Image) -> Image.Image:
+def recadrage_bandeau(image: Image.Image, inclinaison: float = INCLINAISONS[0]) -> Image.Image:
     """Bandeau recadré, redressé et binarisé, posé au-dessus de la fiche. Sans bandeau : la capture entière."""
     boite = trouver_bandeau(image)
     if boite is None:
         return image
-    z = image.convert("RGB").crop(boite).rotate(INCLINAISON, expand=True, fillcolor=(255, 214, 0), resample=Image.Resampling.BICUBIC)
+    z = image.convert("RGB").crop(boite).rotate(inclinaison, expand=True, fillcolor=(255, 214, 0), resample=Image.Resampling.BICUBIC)
     z = z.resize((z.width * FACTEUR, z.height * FACTEUR), Image.Resampling.LANCZOS)
     bandeau = Image.fromarray(np.where(np.asarray(z).max(axis=2) > SEUIL_SOMBRE, 255, 0).astype("uint8")).convert("RGB")
     fiche = image.convert("RGB").crop((COLONNE_FICHE, 0, image.width, min(ZONE_PHOTO[3], image.height)))
@@ -76,22 +77,36 @@ def recadrage_bandeau(image: Image.Image) -> Image.Image:
 PRETRAITEMENTS = {f.__name__: f for f in (aucun, agrandissement, binarisation, recadrage_bandeau)}
 
 
+def lire(image: Image.Image, nom: str) -> dict:
+    """Prix lus sur la capture avec le prétraitement `nom`.
+
+    recadrage_bandeau : tous les bandeaux ne penchent pas du même côté. On essaie plusieurs inclinaisons jusqu'à lire
+    un prix de bandeau plausible ; à défaut, on lit la capture entière (une tache jaune n'est pas un bandeau)."""
+    from vigie.lecture import ocr
+    from vigie.lecture.prix import lire_prix
+    if nom != "recadrage_bandeau":
+        return lire_prix(ocr.texte(PRETRAITEMENTS[nom](image)))
+    if trouver_bandeau(image) is not None:
+        for inclinaison in INCLINAISONS:
+            prix = lire_prix(ocr.texte(recadrage_bandeau(image, inclinaison)))
+            if (prix["bandeau"] or 0) >= PRIX_MIN:
+                return prix
+    return lire_prix(ocr.texte(image))
+
+
 def comparer(captures: dict, reference: dict[str, int]) -> list[dict]:
     """Taux de prix correctement lus par prétraitement. `captures` : {annonce: chemin de la capture}."""
     from concurrent.futures import ThreadPoolExecutor
 
-    from vigie.lecture import ocr
-    from vigie.lecture.prix import lire_prix
-
-    def lire(annonce, f):
+    def prix_lu(annonce, nom):
         with Image.open(captures[annonce]) as img:
-            return lire_prix(ocr.texte(f(img.convert("RGB"))))["lu"]
+            return lire(img.convert("RGB"), nom)["lu"]
 
     resultats = []
-    for nom, f in PRETRAITEMENTS.items():
+    for nom in PRETRAITEMENTS:
         debut = time.perf_counter()
         with ThreadPoolExecutor(4) as fils:
-            lus = dict(zip(reference, fils.map(lambda a: lire(a, f), reference)))
+            lus = dict(zip(reference, fils.map(lambda a: prix_lu(a, nom), reference)))
         faux = {a: lus[a] for a, prix in reference.items() if lus[a] != prix}
         resultats.append({"nom": nom, "justes": len(reference) - len(faux), "echantillon": len(reference), "faux": faux,
                           "duree": time.perf_counter() - debut})

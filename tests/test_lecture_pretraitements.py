@@ -51,9 +51,31 @@ def test_agrandissement_et_binarisation():
 
 def test_au_moins_trois_pretraitements_et_le_meilleur_est_utilise():
     assert len(p.PRETRAITEMENTS) >= 4 and "aucun" in p.PRETRAITEMENTS       # 3 prétraitements + le témoin
-    assert etape.PRETRAITEMENT == p.MEILLEUR
-    img = capture()
-    assert etape.preparer(img).size == p.PRETRAITEMENTS[p.MEILLEUR](img).size != img.size
+    assert etape.PRETRAITEMENT == p.MEILLEUR and p.MEILLEUR in p.PRETRAITEMENTS
+
+
+def lecteur(monkeypatch, textes):
+    """Tesseract factice : renvoie les textes l'un après l'autre ; garde la taille des images reçues."""
+    recues, suite = [], iter(textes)
+    monkeypatch.setattr(ocr, "texte", lambda img, options="": (recues.append(img.size), next(suite))[1])
+    return recues
+
+
+def test_inclinaisons_essayees_jusqu_a_un_prix_plausible(monkeypatch):
+    recues = lecteur(monkeypatch, ["PROMO 0 FCFA Prix : 5 000 FCFA", "PROMO 5 000 FCFA Prix : 5 000 FCFA"])
+    assert p.lire(capture(), "recadrage_bandeau") == {"bandeau": 5000, "affiche": 5000, "lu": 5000}
+    assert len(recues) == 2                                       # 0 FCFA refusé, 2e inclinaison acceptée
+
+
+def test_bandeau_jamais_lu_capture_entiere(monkeypatch):
+    recues = lecteur(monkeypatch, ["Prix : 5 500 FCFA"] * (len(p.INCLINAISONS) + 1))
+    assert p.lire(capture(), "recadrage_bandeau")["lu"] == 5500
+    assert len(recues) == len(p.INCLINAISONS) + 1 and recues[-1] == (1000, 760)
+
+
+def test_sans_bandeau_une_seule_lecture(monkeypatch):
+    recues = lecteur(monkeypatch, ["Prix : 5 500 FCFA"])
+    assert p.lire(capture(bandeau=False), "recadrage_bandeau")["lu"] == 5500 and len(recues) == 1
 
 
 def test_comparaison_et_choix(tmp_path, monkeypatch):

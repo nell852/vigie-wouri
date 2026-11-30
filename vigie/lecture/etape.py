@@ -19,17 +19,11 @@ from PIL import Image
 
 from vigie.base.db import maintenant
 from vigie.lecture import doublons, jeton_visuel, ocr
-from vigie.lecture.pretraitements import MEILLEUR, PRETRAITEMENTS
-from vigie.lecture.prix import lire_prix
+from vigie.lecture.pretraitements import MEILLEUR, lire
 
 log = logging.getLogger("vigie.lecture")
 FILS = 4                       # captures lues en parallèle
 PRETRAITEMENT = MEILLEUR       # volet IA : le meilleur des prétraitements comparés
-
-
-def preparer(image: Image.Image) -> Image.Image:
-    """Prétraitement appliqué à la capture avant l'OCR du prix."""
-    return PRETRAITEMENTS[PRETRAITEMENT](image)
 
 
 def lire_capture(chemin: Path) -> dict:
@@ -38,7 +32,7 @@ def lire_capture(chemin: Path) -> dict:
         with Image.open(chemin) as img:
             image = img.convert("RGB")
         debut = time.perf_counter()
-        prix = lire_prix(ocr.texte(preparer(image)))
+        prix = lire(image, PRETRAITEMENT)
         duree = time.perf_counter() - debut
         return {**prix, "duree": duree, "brut": jeton_visuel.lecture_brute(image),
                 "cases": jeton_visuel.decouper(image), "erreur": None}
