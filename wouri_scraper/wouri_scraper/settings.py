@@ -45,7 +45,7 @@ ROBOTSTXT_OBEY = True
 #CONCURRENT_REQUESTS = 16
 CONCURRENT_REQUESTS_PER_DOMAIN = 1
 # À aligner sur le Crawl-delay du robots.txt (variable CRAWL_DELAY du .env)
-DOWNLOAD_DELAY = float(os.getenv("CRAWL_DELAY", "1"))
+DOWNLOAD_DELAY = 0
 
 # Les réponses 429 sont gérées par notre RetryAfterMiddleware (pas par le Retry standard)
 RETRY_HTTP_CODES = [500, 502, 504, 408]
@@ -73,7 +73,7 @@ RETRY_HTTP_CODES = [500, 502, 504, 408]
 DOWNLOADER_MIDDLEWARES = {
     "wouri_scraper.middlewares.RetryAfterMiddleware": 540,
     # 950 = juste avant l'envoi : chaque requête réellement envoyée est écrite dans la table requetes
-    "wouri_scraper.entrepot.JournalRequetesMiddleware": 950,
+    "vigie.collecte.scrapy_m1.PolitiqueM1Middleware": 950,
 }
 
 # Enable or disable extensions
