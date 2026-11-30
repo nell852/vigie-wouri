@@ -40,7 +40,7 @@ def collecter(ctx) -> dict:
         "partenaires": compte("SELECT COUNT(*) FROM partenaires WHERE jour = ?", (jour,)),
         "photos": compte("SELECT COUNT(*) FROM photos"),
         "images": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND origine = 'wouri'", (jour,)),
-        "images_304": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND statut = 304", (jour,)),
+        "images_304": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND statut = 304 AND origine = 'wouri'", (jour,)),
         "captures": compte("SELECT COUNT(*) FROM captures WHERE jour = ?", (jour,)),
         "verifications": compte("SELECT COUNT(*) FROM verifications WHERE jour = ?", (jour,)),
         "commons": compte("SELECT COUNT(*) FROM commons WHERE retenue = 1"),
@@ -87,21 +87,28 @@ def _vide(texte: str) -> str:
     return f'<p class="vide">{e(texte)}</p>'
 
 
+def _motif(s: dict, en_double: set) -> str:
+    """Pourquoi l'annonce est suspecte : écart de prix, photo réutilisée, ou les deux."""
+    motifs = (["prix différent"] if s["ecart"] else []) + (["photo réutilisée"] if s["annonce"] in en_double else [])
+    return e(" et ".join(motifs) or "voir la capture")
+
+
 def generer(ctx, d: dict) -> str:
     dm = ctx.dossier / "rapports" / "miniatures"
     c = d["chiffres"]
     cartes = "".join(f'<div class="chiffre"><b>{e(v)}</b><span>{e(t)}</span></div>' for v, t in [
         (c["annonces"], "annonces collectées"), (c["images"], f"images ({c['images_304']} inchangées, 304)"),
-        (c["captures"], "captures"), (len(d["signalees"]) + len(d["doublons"]), "signalements"),
+        (c["captures"], "captures"), (len(d["signalees"]), "annonces suspectes"),
         (len(d["gps"]), "photos avec GPS"), (c["commons"], "images Commons retenues")])
 
+    en_double = {x[k] for x in d["doublons"] for k in ("annonce_a", "annonce_b")}
     lignes_sig = "".join(f"""<tr><td>{_img(ctx, s['capture'], dm, 'capture ' + s['annonce'])}</td>
         <td><b>{e(s['annonce'])}</b><br>{e(s['titre'])}<br><span class="doux">{e(s['partenaire'])}</span></td>
         <td class="n">{fcfa(s['prix_saisi'])}</td><td class="n">{fcfa(s['prix_lu'])}</td>
-        <td class="n alerte">{e(s['ecart'])}</td></tr>""" for s in d["signalees"])
+        <td class="n alerte">{e(s['ecart'])}</td><td>{_motif(s, en_double)}</td></tr>""" for s in d["signalees"])
     sig = (f"""<table><thead><tr><th>Capture</th><th>Annonce</th><th>Prix saisi</th><th>Prix lu</th>
-        <th>Écart</th></tr></thead><tbody>{lignes_sig}</tbody></table>""" if d["signalees"]
-           else _vide("Aucune annonce signalée pour écart de prix (ou lecture des captures pas encore faite)."))
+        <th>Écart</th><th>Motif</th></tr></thead><tbody>{lignes_sig}</tbody></table>""" if d["signalees"]
+           else _vide("Aucune annonce signalée (ou lecture des captures pas encore faite)."))
     lignes_dbl = "".join(f"""<tr><td>{_img(ctx, x['chemin_a'], dm, x['annonce_a'])}</td>
         <td>{_img(ctx, x['chemin_b'], dm, x['annonce_b'])}</td><td>{e(x['annonce_a'])} / {e(x['annonce_b'])}</td>
         <td class="n">{e(x['distance'])}</td></tr>""" for x in d["doublons"])

@@ -8,6 +8,7 @@ Une annonce sans réponse valide compte comme une erreur : le taux n'est pas cal
 from __future__ import annotations
 
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -24,7 +25,7 @@ def evaluer(reference: dict[str, int], lus: dict[str, int | None]) -> dict:
             "taux": justes / len(reference) if reference else 0.0}
 
 
-def comparer(base, reference: dict[str, int]) -> list[dict]:
+def comparer(base, reference: dict[str, int], temps_ocr: float | None = None) -> list[dict]:
     jour = base.lire("SELECT MAX(jour) j FROM captures")[0]["j"]
     lignes = []
     for r in base.lire("SELECT DISTINCT modele FROM vision WHERE jour = ? ORDER BY modele", (jour,)):
@@ -36,10 +37,8 @@ def comparer(base, reference: dict[str, int]) -> list[dict]:
                        "temps_moyen_s": sum(durees) / len(durees) / 1000 if durees else None})
     ocr = base.lire("SELECT annonce, prix_lu FROM verifications WHERE jour = ?", (jour,))
     if ocr:
-        etape = base.lire("SELECT duree_s FROM etapes WHERE etape = 'lecture' AND statut = 'succes' "
-                          "ORDER BY execution DESC LIMIT 1")
         lignes.append({"methode": "OCR Tesseract", **evaluer(reference, {x["annonce"]: x["prix_lu"] for x in ocr}),
-                       "temps_moyen_s": etape[0]["duree_s"] / len(ocr) if etape and etape[0]["duree_s"] else None})
+                       "temps_moyen_s": temps_ocr})
     return lignes
 
 
@@ -59,8 +58,11 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     from vigie.base import Base
     from vigie.config import RACINE, charger_config
-    with Base(charger_config().chemin_base) as b:
-        print(en_markdown(comparer(b, lire_reference(RACINE / "donnees" / "reference.csv"))))
+    config = charger_config()
+    mesures = config.dossier_donnees / "mesures" / "lecture.json"       # écrit par l'étape lecture
+    temps_ocr = json.loads(mesures.read_text(encoding="utf-8"))["temps_moyen_s"] if mesures.exists() else None
+    with Base(config.chemin_base) as b:
+        print(en_markdown(comparer(b, lire_reference(RACINE / "donnees" / "reference.csv"), temps_ocr)))
     return 0
 
 
