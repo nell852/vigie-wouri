@@ -34,7 +34,7 @@ echo "== 1. Paquets système"
 # Un dépôt tiers cassé (ex. ancien dépôt Kubernetes fermé en 2024) fait échouer « apt-get update »
 # alors que les dépôts Ubuntu, d'où viennent nos paquets, se sont bien mis à jour : on continue.
 apt-get update -qq || echo "  ⚠ apt-get update signale des dépôts tiers en erreur : on continue avec les dépôts disponibles"
-apt-get install -y -qq python3-venv sqlite3 logrotate tesseract-ocr tesseract-ocr-fra fonts-dejavu-core curl >/dev/null
+apt-get install -y -qq python3-venv sqlite3 logrotate tesseract-ocr tesseract-ocr-fra fonts-dejavu-core curl libatomic1 >/dev/null   # libatomic1 : requis par le pilote node de Playwright
 
 echo "== 2. Utilisateurs dédiés (sans droits d'administration)"
 id vigie &>/dev/null || useradd --system --home-dir "$BASE" --shell /usr/sbin/nologin vigie
