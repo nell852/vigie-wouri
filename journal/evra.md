@@ -23,7 +23,7 @@
 
 | 30/11 02:35 | Préparation d'un script de vérification des données collectées : annonces, photos, partenaires, rejets et requêtes. | PR |
 
-| 30/11 02:40 | Préparation de la vérification des annonces sans galerie supplémentaire afin d'expliquer l'écart entre les annonces collectées et les appels à l'API. | PR |
+| 30/11 02:40 | Préparation de la vérification des annonces sans galerie supplémentaire afin d'expliquer l'écart entre les annonces collectées et les appels à l'API | PR |
 
 | 30/11 02:43 | Lancement d'une nouvelle collecte Scrapy pour vérifier les corrections et l'enregistrement des données dans la base commune. | PR |
 
