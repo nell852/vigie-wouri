@@ -81,9 +81,27 @@ Licences autorisées : domaine public, CC0, CC BY, CC BY-SA. Les licences trouv�
 Limite : les 12 images sont les premières par ordre alphabétique, sans jugement sur leur intérêt pour illustrer une ville.
 Commande : `python -m vigie --etape commons`. Tests : `pytest tests/test_m4_commons.py` (16 cas).
 
-## Mission 5 : lecture des captures (Sammy)
+## Mission 5 : lecture des captures (Sammy et Nell)
 
-*(à compléter par Sammy ; échantillon de référence : `donnees/reference.csv`, 50 annonces relevées à la main par Nell, dont 9 suspectes : 4 pour un écart de prix, 5 pour la photo ; composition et limites dans `docs/reference_repartition.md`)*
+| Mesure (site G09) | Valeur |
+|---|---:|
+| Captures lues par Tesseract 5.4.0 | 160 sur 160, 0 illisible |
+| Durée de l'étape | 24 s (0,37 s d'OCR par capture, 4 en parallèle) |
+| **Prix correctement lus sur l'échantillon de référence** | **49 sur 50 (98,0 %)** |
+| Annonces conformes / suspectes | 138 / 22 |
+| Suspectes pour un écart de prix | 6 : a0003, a0016, a0047, a0051, a0082, a0151 |
+| Suspectes pour une photo réutilisée | 16, soit 8 paires de photos |
+| Jetons visuels lus | 160 sur 160 |
+
+Échantillon : `donnees/reference.csv`, 50 annonces relevées à la main par Nell, dont 9 suspectes (4 pour un écart de prix, 5 pour la photo). Composition et limites dans `docs/reference_repartition.md`.
+
+**L'erreur de lecture.** Sur a0082, le bandeau affiche 19 000 et Tesseract lit 49 000. L'annonce est signalée à juste titre (prix saisi 19 500), mais l'écart enregistré est faux.
+
+**Seuil des photos : distance pHash ≤ 8.** Les 8 paires trouvées ont été vérifiées à l'œil : même photo, recadrée ou retouchée. Les paires suivantes, à distance 10, montrent deux livres différents. Les deux annonces d'une paire sont signalées : rien ne dit laquelle a copié l'autre.
+
+**Jetons visuels.** La lecture brute de Tesseract, sans traitement, donne 89 jetons complets sur 160. Avec le découpage des caractères et l'auto-calibrage (`docs/modules/m5_lecture.md`), 160 sur 160, vérifiés à l'œil.
+
+Commande : `python -m vigie --etape lecture`. Tests : `pytest tests/test_lecture_etape.py tests/test_lecture_prix.py`.
 
 ## Mission 6 : mise en production (Nell)
 
@@ -91,7 +109,7 @@ Commande : `python -m vigie --etape commons`. Tests : `pytest tests/test_m4_comm
 |---|---|
 | Une seule commande | `python -m vigie` : 11 étapes enchaînées (`python -m vigie --liste`) |
 | Étape en échec journalisée, sans arrêter les suivantes | testé (`test_etape_en_echec_n_interrompt_pas_les_suivantes`) ; statut `partiel`, alerte si la collecte échoue |
-| Tests sans le site | **105 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
+| Tests sans le site | **142 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
 | 2e exécution le même jour sans doublon | exécutions n° 1 et n° 2 : 160 annonces, 975 photos, 325 images, 623 jetons dans les deux cas ; testé (`test_seconde_execution_meme_jour_sans_doublon`) |
 | Rapport à chaque exécution | `donnees/rapports/rapport-dernier.html` + miniatures (nombres, annonces signalées avec capture, doublons, photos GPS, crédits Commons, erreurs) |
 | Répétition de la soutenance | `python outils/repetition.py --groupe G42 --secret … --sauf vision` (nouveau code, nouveau secret, base vide) |
@@ -195,9 +213,9 @@ Commande : `python -m vigie.exploitation.mesures --comparer 1 2`.
 | Méthode (50 annonces de référence) | Annonces traitées | Prix justes | Taux | Temps moyen par capture |
 |---|---:|---:|---:|---:|
 | qwen3-vl:2b | 50/50, 50 réponses valides | 46 | 92,0 % | 36,3 s |
-| OCR Tesseract | *(à compléter après la mission 5)* | | | |
+| OCR Tesseract (sans prétraitement) | 50/50 | 49 | 98,0 % | 0,4 s |
 
-**Lecture du résultat.** Les 4 erreurs sont exactement les 4 annonces dont le bandeau diffère du prix de la fiche (a0016, a0047, a0082, a0151) : le modèle y donne le prix de la fiche, alors qu'il signale bien la présence du bandeau. Sur les annonces à écart de prix, il lit donc **0 prix sur 4**. Le taux de 92 % ne dit rien de sa capacité à détecter une fraude.
+**Lecture du résultat.** Les 4 erreurs sont exactement les 4 annonces dont le bandeau diffère du prix de la fiche (a0016, a0047, a0082, a0151) : le modèle y donne le prix de la fiche, alors qu'il signale bien la présence du bandeau. Sur les annonces à écart de prix, il lit donc **0 prix sur 4**, contre 3 sur 4 pour l'OCR, qui signale en outre les 4 annonces. Le taux de 92 % ne dit rien de sa capacité à détecter une fraude.
 
 **Raisonnement désactivé.** Le paramètre `think: false` n'est pas respecté par ce modèle : il raisonne et n'atteint pas la réponse. Un raisonnement vide est donc prérempli (`RAISONNEMENT_VIDE`, `vigie/vision/client.py`).
 Commandes : `VISION_ANNONCES=reference` puis `python -m vigie --etape vision` ; `python -m vigie.vision.evaluation`.

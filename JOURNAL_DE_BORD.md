@@ -2,7 +2,7 @@
 
 Assemblé par `python outils/journal.py` à partir des fichiers `journal/<prenom>.md`, écrits et commités par chaque membre.
 
-Entrées : Nell 21, Evra 12, Sammy 2, Mylène 0.
+Entrées : Nell 23, Evra 12, Sammy 3, Mylène 0.
 
 | Date et heure | Membre | Ce qui a été fait | PR |
 |---|---|---|---|
@@ -40,4 +40,7 @@ Entrées : Nell 21, Evra 12, Sammy 2, Mylène 0.
 | 30/11 11:58 | Nell | Commons repris : API avec continuation, licences, crédits, 36 miniatures, 304 au 2e passage, 16 cas de test | #21 |
 | 30/11 12:58 | Nell | Partie optionnelle, ma part : photos pièges (4 trouvées), règle de décision, comparaison modèle / OCR ; sauvegarde et exécution complète vérifiées sous WSL | #12 |
 | 30/11 13:23 | Nell | Étape vision : appel local d'Ollama, réponse imposée par schéma et validée par Pydantic, raisonnement coupé ; mesure lancée sur les 50 annonces de référence | #12 |
+| 30/11 13:45 | Sammy | Extraction du prix affiché et du prix du bandeau depuis le texte OCR ; ajout des tests associés (120 tests réussis, 1 ignoré) | En attente |
 | 30/11 13:55 | Nell | resultats.md complété (M2, M3, vision, WSL), commande outils/montrer.py, export JSON facultatif | #6 |
+| 30/11 14:20 | Nell | Test du rythme de Scrapy rendu moins sensible à la charge de la CI (échec une fois sur 25) | #63 |
+| 30/11 14:55 | Nell | Mission 5 : étape lecture (OCR, statuts, photos en double, 160 jetons visuels sur 160), 15 tests ; fiches M2, M5 et vision | #15, #12 |
