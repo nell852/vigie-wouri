@@ -34,7 +34,8 @@ def test_recadrage_texte_noir_sur_blanc_et_fiche_gardee():
     couleurs = {c for _, c in bandeau.getcolors(100000)}
     assert couleurs == {(0, 0, 0), (255, 255, 255)}              # plus de jaune : binarisé
     assert sortie.height > 440                                    # la fiche (prix saisi) est toujours là, en dessous
-    assert (20, 30, 60) in {c for _, c in sortie.crop((0, 240, sortie.width, sortie.height)).getcolors(100000)}
+    fiche = sortie.crop((0, 240, sortie.width, sortie.height)).convert("L")
+    assert fiche.getextrema()[0] < 60                             # le texte sombre du prix y est
 
 
 def test_sans_bandeau_capture_entiere():

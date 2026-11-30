@@ -28,7 +28,7 @@ LARGEUR = 800             # largeur maximale des miniatures (énoncé)
 MAX_PAR_VILLE = 12        # images retenues par ville (assez pour illustrer les pages partenaires)
 TYPES = {"image/jpeg", "image/png"}
 LICENCE_AUTORISEE = re.compile(
-    r"^(cc0|cc[ -]zero|pd|pd[ -].*|public domain|cc[ -]by(-sa)?[ -]\d(\.\d)?([ -](igo|[a-z]{2}))?)$", re.I)
+    r"^(cc0([ -]1\.0)?|cc[ -]zero|pd|pd[ -].*|public domain|cc[ -]by(-sa)?[ -]\d(\.\d)?([ -](igo|[a-z]{2}))?)$", re.I)
 
 
 def texte(valeur: str | None) -> str:
