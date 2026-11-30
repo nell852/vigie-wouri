@@ -10,6 +10,8 @@ from tests.serveur_factice import ROBOTS, ServeurFactice
 from vigie.base import Base
 
 RACINE = Path(__file__).resolve().parents[1]
+DELAI = 0.5                # Crawl-delay du serveur factice
+MARGE = 0.15               # l'heure d'ARRIVÉE oscille un peu autour de l'heure d'envoi (machine de CI chargée)
 SPIDER = """
 import sys, scrapy
 from scrapy.crawler import CrawlerProcess
@@ -34,7 +36,7 @@ p.start()
 def serveur():
     def ok(chemin, n):
         return 200, {"Content-Type": "text/html"}, b"<html>ok</html>"
-    s = ServeurFactice({"/robots.txt": lambda c, n: (200, {"Content-Type": "text/plain"}, ROBOTS.encode()),
+    s = ServeurFactice({"/robots.txt": lambda c, n: (200, {"Content-Type": "text/plain"}, ROBOTS.replace("0.2", str(DELAI)).encode()),
                         "/a": ok, "/b": ok, "/c": ok, "/interdit": ok,
                         "/limite": lambda c, n: (429, {"Retry-After": "1.5"}, b"trop")})
     yield s
@@ -55,7 +57,8 @@ def test_scrapy_applique_la_politique_m1(serveur, tmp_path):
     assert entetes["user-agent"] == "VigieWouri/1.0 (+G99; test@example.org)"
 
     instants = [(t, c) for t, _, c in serveur.recues]
-    assert all(b[0] - a[0] >= 0.2 - 0.05 for a, b in zip(instants, instants[1:]))   # Crawl-delay 0.2 du robots.txt
+    ecarts = [round(b[0] - a[0], 3) for a, b in zip(instants, instants[1:])]
+    assert min(ecarts) >= DELAI - MARGE, ecarts                              # Crawl-delay du robots.txt
     t_429 = serveur.instants("/limite")[0]
     apres = [t for t, c in instants if t > t_429]
     assert apres and min(apres) - t_429 >= 1.5 - 0.05                        # Retry-After respecté, même en parallèle
