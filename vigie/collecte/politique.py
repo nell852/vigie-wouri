@@ -4,13 +4,15 @@ Elle ne dépend d'aucune bibliothèque HTTP : le client synchrone (requests), le
 (httpx2) et le middleware Scrapy l'appellent tous de la même façon :
 
     politique.verifier(url)                 # avant : robots.txt (lève AccesInterdit)
-    attente = politique.reserver(source)    # avant : créneau d'envoi (Crawl-delay, pénalités)
+    politique.attendre(source)              # avant : créneau d'envoi (Crawl-delay, pénalités)
+    await politique.attendre_async(source)  #         idem, sans bloquer la boucle asyncio
     ... envoi de la requête ...
     politique.noter(source, url, statut, octets, duree_ms, ...)   # après : journal + jetons
     politique.penaliser(source, secondes)   # après un 429/503 : retarde la requête suivante
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import threading
 import time
@@ -46,6 +48,7 @@ class Politique:
         self._verrou = threading.Lock()
         self._verrou_robots = threading.Lock()
         self._prochain: dict[str, float] = defaultdict(float)   # instant du prochain envoi autorisé
+        self._pause: dict[str, float] = defaultdict(float)      # fin de la pause imposée par un 429/503
         self.delais = {"wouri": regles.DELAI_WOURI_PAR_DEFAUT, **regles.DELAIS_MIN}
         self._robots: RobotFileParser | None = None
         self.compteurs: Counter = Counter()    # requetes, refus_robots, reessais, 304...
@@ -125,12 +128,31 @@ class Politique:
             self._prochain[source] = creneau + self.delais.get(source, 0.0)
             return creneau - maintenant
 
+    def en_pause(self, source: str) -> bool:
+        with self._verrou:
+            return self.horloge() < self._pause[source]
+
+    def attendre(self, source: str) -> None:
+        """Attend son créneau. Si un 429/503 est arrivé entre-temps, reprend un créneau après la pause :
+        sans cela, une requête déjà planifiée partirait pendant la pause demandée par le serveur."""
+        time.sleep(self.reserver(source))
+        while self.en_pause(source):
+            time.sleep(self.reserver(source))
+
+    async def attendre_async(self, source: str) -> None:
+        """Même règle que attendre(), sans bloquer la boucle asyncio."""
+        await asyncio.sleep(self.reserver(source))
+        while self.en_pause(source):
+            await asyncio.sleep(self.reserver(source))
+
     def penaliser(self, source: str, secondes: float) -> None:
         """Après un 429/503 : aucune requête de cette source avant `secondes`."""
         if secondes > regles.ATTENTE_MAX:
             raise AttenteTropLongue(f"{source} demande d'attendre {secondes:.0f} s (> {regles.ATTENTE_MAX:.0f} s)")
         with self._verrou:
-            self._prochain[source] = max(self._prochain[source], self.horloge() + secondes)
+            fin = self.horloge() + secondes
+            self._pause[source] = max(self._pause[source], fin)
+            self._prochain[source] = max(self._prochain[source], fin)
         self.compteurs["reessais"] += 1
         log.info("%s : pause de %.1f s avant la requête suivante", source, secondes)
 

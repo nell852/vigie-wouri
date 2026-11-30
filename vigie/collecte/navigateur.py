@@ -62,7 +62,7 @@ class Interception:
             statut, entetes, corps = self.cache[url]
             return route.fulfill(status=statut, headers=entetes, body=corps)
 
-        time.sleep(self.p.reserver(source))
+        self.p.attendre(source)
         debut = time.perf_counter()
         entetes = {**request.headers, "user-agent": self.p.user_agent(source)}
         try:

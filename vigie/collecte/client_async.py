@@ -85,7 +85,7 @@ class ClientAsync:
         entetes = {"User-Agent": p.user_agent(source), **(headers or {})}
         for essai in range(1, self.essais_max + 1):
             async with self._semaphores[source]:
-                await asyncio.sleep(p.reserver(source))
+                await p.attendre_async(source)
                 debut = time.perf_counter()
                 try:
                     requete = self._client.build_request("GET", url, params=params, headers=entetes)
