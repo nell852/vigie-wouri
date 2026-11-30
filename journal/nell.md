@@ -20,3 +20,4 @@
 | 30/11 11:36 | M1 : pont Scrapy / Politique (PolitiqueM1Middleware) ; correction : après un 429, les requêtes déjà planifiées attendent aussi | #8 |
 | 30/11 11:48 | Volet cyber repris : robot du 14 novembre, liste des photos avec GPS, nettoyage des métadonnées, 7 tests | #22, #23 |
 | 30/11 11:58 | Commons repris : API avec continuation, licences, crédits, 36 miniatures, 304 au 2e passage, 16 cas de test | #21 |
+| 30/11 13:02 | Partie optionnelle, ma part : photos pièges (4 trouvées), règle de décision, comparaison modèle / OCR ; sauvegarde et exécution complète vérifiées sous WSL | #12 |

@@ -2,7 +2,7 @@
 
 Assemblé par `python outils/journal.py` à partir des fichiers `journal/<prenom>.md`, écrits et commités par chaque membre.
 
-Entrées : Nell 18, Evra 12, Sammy 1, Mylène 0.
+Entrées : Nell 19, Evra 12, Sammy 1, Mylène 0.
 
 | Date et heure | Membre | Ce qui a été fait | PR |
 |---|---|---|---|
@@ -37,3 +37,4 @@ Entrées : Nell 18, Evra 12, Sammy 1, Mylène 0.
 | 30/11 11:36 | Nell | M1 : pont Scrapy / Politique (PolitiqueM1Middleware) ; correction : après un 429, les requêtes déjà planifiées attendent aussi | #8 |
 | 30/11 11:48 | Nell | Volet cyber repris : robot du 14 novembre, liste des photos avec GPS, nettoyage des métadonnées, 7 tests | #22, #23 |
 | 30/11 11:58 | Nell | Commons repris : API avec continuation, licences, crédits, 36 miniatures, 304 au 2e passage, 16 cas de test | #21 |
+| 30/11 13:02 | Nell | Partie optionnelle, ma part : photos pièges (4 trouvées), règle de décision, comparaison modèle / OCR ; sauvegarde et exécution complète vérifiées sous WSL | #12 |

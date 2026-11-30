@@ -2,7 +2,7 @@
 
 ## En bref
 
-Les requêtes de la Vigie, vers le site Wouri comme vers Wikimedia Commons, passent par ce module (sauf celles de Scrapy, qui n'y est pas encore branché : voir plus bas). Les règles de politesse sont écrites **à un seul endroit**, la classe `Politique`. Deux clients les appliquent : `Client`, synchrone (requests), et `ClientAsync`, asynchrone (httpx2). Le middleware Scrapy peut appeler la même `Politique`.
+Les requêtes de la Vigie, vers le site Wouri comme vers Wikimedia Commons, passent par ce module. Les règles de politesse sont écrites **à un seul endroit**, la classe `Politique`. Deux clients les appliquent : `Client`, synchrone (requests), et `ClientAsync`, asynchrone (httpx2). Le middleware Scrapy peut appeler la même `Politique`.
 
 | Exigence de l'énoncé | Où c'est fait |
 |---|---|
@@ -25,7 +25,7 @@ Les requêtes de la Vigie, vers le site Wouri comme vers Wikimedia Commons, pass
 5. `noter(...)` : une ligne dans `requetes`, et le jeton de contrôle s'il y en a un.
 6. Réponse 429, 503 ou 5xx : `penaliser(source, attente)`. **Toute** la source est mise en pause (pas seulement cette URL), puis on réessaie, jusqu'à 4 essais.
 
-Une seule `Politique` existe par base (`Politique.partagee`). Dans une même exécution, requests, httpx2 et Playwright partagent donc le même robots.txt, le même rythme et les mêmes pénalités. Scrapy, lui, tourne dans un autre processus avec ses propres réglages.
+Une seule `Politique` existe par base (`Politique.partagee`). Dans une même exécution, requests, httpx2 et Playwright partagent donc le même robots.txt, le même rythme et les mêmes pénalités. Scrapy applique les mêmes règles dans son propre processus (pont `scrapy_m1.py`).
 
 ## Utilisation par le groupe
 
