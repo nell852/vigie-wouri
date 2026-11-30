@@ -13,3 +13,4 @@
 | 30/11 00:40 | Répartition des 40 annonces du relevé manuel (10 par membre, lignes alternées), installation de Tesseract sur la machine de soutenance | reference |
 | 30/11 02:05 | M4 repris (Mylène bloquée) : téléchargeur asynchrone httpx2 (If-None-Match, contrôle type/taille, écriture par blocs, reprise), SHA-256, pHash, EXIF/GPS, jetons EXIF + correction du 304 dans ClientAsync | M4 |
 | 30/11 02:15 | Rapport d'exécution HTML repris (rééquilibrage) : chiffres, annonces signalées avec capture, doublons, photos GPS, crédits Commons, erreurs, miniatures ; modèle de PR plus clair | rapport |
+| 30/11 03:00 | M1 : navigateur Playwright soumis à la politique (robots, Crawl-delay, UA, journal, jetons, cache statique) pour les captures de Sammy ; test de la collecte d'Evra corrigée (160 annonces) | navigateur |
