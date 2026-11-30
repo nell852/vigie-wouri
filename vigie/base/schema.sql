@@ -46,7 +46,7 @@ CREATE INDEX IF NOT EXISTS idx_requetes_source ON requetes(source, statut);
 
 -- ------------------------------------------------------------------ jetons de contrôle (tous)
 CREATE TABLE IF NOT EXISTS controles (
-    chemin    TEXT NOT NULL,      -- chemin + requête, ex. /annonces/?page=2 ; ou img:<id>, visuel:<id>
+    chemin    TEXT NOT NULL,      -- chemin + requête de la ressource, ex. /annonces/?page=2 ou /images/a/xxx-1200.jpg
     jeton     TEXT NOT NULL,
     jour      TEXT NOT NULL,
     source    TEXT NOT NULL,      -- html | json | exif | visuel

@@ -15,7 +15,8 @@ ExecStart=/opt/vigie/app/deploy/sauvegarde.sh
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 ProtectSystem=strict
-ReadWritePaths=/var/backups/vigie
+# donnees/ aussi : la base est en mode WAL, SQLite doit pouvoir écrire ses fichiers -wal/-shm même pour lire.
+ReadWritePaths=/var/backups/vigie /opt/vigie/app/donnees
 ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=yes

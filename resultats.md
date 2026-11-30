@@ -4,7 +4,7 @@ Chaque section est remplie par son responsable, à partir d'une commande reprodu
 
 ## Mission 1 : collecte responsable (Nell)
 
-Module commun (`vigie/collecte/`) : une `Politique` unique appliquée par le client synchrone (requests), le client asynchrone (httpx2), le navigateur Playwright et le middleware Scrapy.
+Module commun (`vigie/collecte/`) : une `Politique` unique appliquée par le client synchrone (requests), le client asynchrone (httpx2) et le navigateur Playwright. **Limite** : Scrapy n'utilise pas encore cette `Politique`. Il lit le robots.txt avec `ROBOTSTXT_OBEY`, applique un délai fixe de 1 s et journalise ses requêtes dans la même table `requetes` (`JournalRequetesMiddleware`).
 
 | Règle | Mise en œuvre | Preuve |
 |---|---|---|
@@ -38,7 +38,7 @@ Tests du module : `pytest tests/test_m1_collecte.py tests/test_m1_navigateur.py`
 | Volume | 23,5 Mo (de 46 à 114 Ko par photo) |
 | Refusées (type, taille, signature) / erreurs | 0 / 0 |
 | Empreintes SHA-256 et pHash calculées | 325 |
-| Photos avec position GPS dans l'EXIF | **14** (6 modèles d'appareils) |
+| Photos avec position GPS dans l'EXIF | **14** (5 modèles d'appareils) |
 | Jetons de contrôle trouvés dans l'EXIF (`ImageDescription`) | 325 |
 | Durée | 324,6 s (Crawl-delay de 1 s) |
 
@@ -107,7 +107,7 @@ Commande : `python -m vigie.exploitation.mesures --comparer 1 2`.
 |---|---|
 | Miniatures pour le rapport | 240 px, `donnees/rapports/miniatures/` |
 | Purge (captures > 30 jours, images des annonces retirées) | `python -m vigie.exploitation.purge --simulation` ; garde-fou : aucune image purgée si plus de 50 % des annonces semblent retirées (collecte partielle) |
-| Exécution planifiée | timer systemd chaque jour à 6 h (Africa/Douala, rattrapage si machine éteinte) ou cron (`deploy/crontab.txt`) |
+| Exécution planifiée | timer systemd chaque jour à 6 h (Africa/Douala, rattrapage au démarrage) ou cron (`deploy/crontab.txt`). Exécution par `vigie.service` sous WSL le 30/11 à 4 h 23 : succès, 689 s. **Limite constatée** : WSL s'arrête quand plus aucun terminal n'est ouvert ; le déclenchement de 6 h n'a pas eu lieu cette nuit-là. |
 | Rotation des journaux | logrotate : quotidienne, 30 jours, compressée |
 | Sauvegarde quotidienne de la base | 8 h, API de sauvegarde SQLite, contrôle d'intégrité, SHA-256, 14 jours ; `deploy/test_restauration.sh` |
 | Alerte en cas d'échec de la collecte | journal CRITICAL, `journaux/ALERTE.txt`, webhook facultatif, code de sortie 1 et `OnFailure=` systemd |
