@@ -1,7 +1,7 @@
 import json
 import re
 from datetime import date
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import scrapy
 
@@ -88,6 +88,38 @@ def extraire_photos(response, selecteur="main img, main source"):
     return photos
 
 
+def photos_depuis_api(data, base_url: str):
+    """Réponse JSON de /api/annonces/<id>/photos -> liste {url, largeur}.
+    Forme : {"photos": [{"src":..., "srcset":..., "rang":...}], "controle": "..."}"""
+    photos, vues = [], set()
+
+    def ajouter(url, largeur):
+        url = urljoin(base_url, url)
+        if url not in vues:
+            vues.add(url)
+            photos.append({"url": url, "largeur": largeur})
+
+    liste = data.get("photos", []) if isinstance(data, dict) else []
+    for p in liste:
+        if not isinstance(p, dict):
+            continue
+        for u, w in parse_srcset(p.get("srcset") or ""):
+            ajouter(u, w)
+        src = p.get("src")
+        if src:
+            ajouter(src, largeur_depuis_url(src))
+    return photos
+
+
+def controle_depuis_api(data, url: str):
+    """Jeton présent dans la réponse JSON de l'API des photos (champ 'controle')."""
+    jeton = data.get("controle") if isinstance(data, dict) else None
+    if not jeton:
+        return None
+    return {"_type": "controle", "chemin": chemin_complet(url), "jeton": str(jeton),
+            "jour": date.today().isoformat(), "source": "api"}
+
+
 def construire_annonce(response) -> dict:
     ld = extraire_jsonld(response)
     offres = ld.get("offers")
@@ -162,10 +194,35 @@ class AnnoncesSpider(scrapy.Spider):
 
     def parse_annonce(self, response):
         yield from self._controle(response)
-        yield construire_annonce(response)
+        annonce = construire_annonce(response)
+        yield annonce
+
+        # Suite de la galerie : l'API que annonce.js appelle au défilement
+        id_api = response.css("div.galerie-suite::attr(data-annonce)").get()
+        if id_api:
+            yield response.follow(
+                f"/api/annonces/{id_api}/photos",
+                callback=self.parse_photos_suite,
+                cb_kwargs={"id_annonce": annonce["id_annonce"]},
+                headers={"Accept": "application/json"},
+            )
+
         lien = response.css("p.vendeur a::attr(href)").get()
         if lien:                                   # le filtre de doublons évite les revisites
             yield response.follow(lien, callback=self.parse_partenaire)
+
+    def parse_photos_suite(self, response, id_annonce):
+        try:
+            data = response.json()
+        except ValueError:
+            self.logger.warning("Réponse non JSON pour %s", response.url)
+            return
+        controle = controle_depuis_api(data, response.url)
+        if controle:
+            yield controle
+        photos = photos_depuis_api(data, response.url)
+        if photos:
+            yield {"_type": "photos", "id_annonce": id_annonce, "photos": photos}
 
     def parse_partenaires(self, response):
         yield from self._controle(response)

@@ -1,10 +1,12 @@
+import json
 from pathlib import Path
 
 from scrapy.http import HtmlResponse
 
 from wouri_scraper.spiders.annonces import (
     chemin_complet, construire_annonce, construire_partenaire,
-    extraire_jeton, nettoyer_prix, normaliser_etat, parse_srcset,
+    controle_depuis_api, extraire_jeton, nettoyer_prix, normaliser_etat,
+    parse_srcset, photos_depuis_api,
 )
 
 FIX = Path(__file__).parent / "fixtures"
@@ -70,3 +72,18 @@ def test_page_partenaire():
     assert p["description"].startswith("Librairie installée")
     assert len(p["photos"]) == 6                       # 2 photos de ville x 3 tailles
     assert {x["largeur"] for x in p["photos"]} == {400, 800, 1200}
+
+
+def test_photos_depuis_api():
+    data = json.loads((FIX / "photos_a0001.json").read_text(encoding="utf-8"))
+    url = BASE + "/api/annonces/A0001/photos"
+    photos = photos_depuis_api(data, url)
+    assert len(photos) == 6                                  # 2 photos x 3 tailles
+    assert {p["largeur"] for p in photos} == {400, 800, 1200}
+    assert photos[0]["url"] == BASE + "/images/a/p4b462bde42-400.jpg"
+    c = controle_depuis_api(data, url)
+    assert c["jeton"] == "1bf8adef8d4dcf56"
+    assert c["source"] == "api"
+    assert c["chemin"] == "/api/annonces/A0001/photos"
+    assert photos_depuis_api({}, BASE) == []
+    assert controle_depuis_api({}, url) is None
