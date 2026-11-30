@@ -79,3 +79,11 @@ Commit : `git add donnees/reference.csv` puis `git commit -m "m5: relevé manuel
 | a0125 | Les voix de Bonabéri | `/annonce/les-voix-de-bonaberi-a0125` |
 | a0141 | La mémoire du Mont Cameroun | `/annonce/la-memoire-du-mont-cameroun-a0141` |
 | a0157 | La saison des manguiers | `/annonce/la-saison-des-manguiers-a0157` |
+
+## Composition finale de l'échantillon (30/11, 50 annonces)
+
+- **40 annonces, une sur quatre** dans le catalogue. Prévu : 10 par membre. Réalisé : les 40 ont été relevées par Nell.
+- **10 annonces ajoutées.** Les 40 premières ne contenaient aucun écart de prix (2 bandeaux, égaux au prix saisi). On a donc repéré sur les 160 captures celles qui montrent un aplat de la couleur du bandeau (26, dont au moins 2 sans bandeau : a0062 et a0080), puis tiré 10 annonces au hasard parmi les 24 hors échantillon (graine fixe), sans lire les prix. Le relevé des prix est manuel.
+- **Résultat : 9 suspectes.** Écart de prix : a0016, a0047, a0082, a0151. Photo d'un autre livre ou d'une autre annonce : a0025, a0029, a0080, a0093, a0101.
+
+**Limites à dire en soutenance** : les annonces à bandeau sont volontairement sur-représentées, donc les taux mesurés ne valent pas pour tout le site. Le relevé a été fait par une seule personne. Les formats et les contradictions ont été contrôlés avec un assistant IA, et les lignes signalées ont été revues à l'œil.

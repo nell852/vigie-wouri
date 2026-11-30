@@ -50,7 +50,7 @@ Commande : `python -m vigie --etape telechargements`. Tests : `pytest tests/test
 
 ## Mission 5 : lecture des captures (Sammy)
 
-*(à compléter par Sammy ; échantillon de référence : `donnees/reference.csv`, 40 annonces relevées à la main, dont 5 suspectes)*
+*(à compléter par Sammy ; échantillon de référence : `donnees/reference.csv`, 50 annonces relevées à la main par Nell, dont 9 suspectes : 4 pour un écart de prix, 5 pour la photo ; composition et limites dans `docs/reference_repartition.md`)*
 
 ## Mission 6 : mise en production (Nell)
 
