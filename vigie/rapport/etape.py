@@ -40,7 +40,7 @@ def collecter(ctx) -> dict:
         "partenaires": compte("SELECT COUNT(*) FROM partenaires WHERE jour = ?", (jour,)),
         "photos": compte("SELECT COUNT(*) FROM photos"),
         "images": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND origine = 'wouri'", (jour,)),
-        "images_304": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND statut = 304", (jour,)),
+        "images_304": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND statut = 304 AND origine = 'wouri'", (jour,)),
         "captures": compte("SELECT COUNT(*) FROM captures WHERE jour = ?", (jour,)),
         "verifications": compte("SELECT COUNT(*) FROM verifications WHERE jour = ?", (jour,)),
         "commons": compte("SELECT COUNT(*) FROM commons WHERE retenue = 1"),
