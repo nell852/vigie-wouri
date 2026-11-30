@@ -2,7 +2,7 @@
 
 ## En bref
 
-Toutes les requêtes de la Vigie, vers le site Wouri comme vers Wikimedia Commons, passent par ce module. Les règles de politesse sont écrites **à un seul endroit**, la classe `Politique`. Deux clients les appliquent : `Client`, synchrone (requests), et `ClientAsync`, asynchrone (httpx2). Le middleware Scrapy peut appeler la même `Politique`.
+Les requêtes de la Vigie, vers le site Wouri comme vers Wikimedia Commons, passent par ce module (sauf celles de Scrapy, qui n'y est pas encore branché : voir plus bas). Les règles de politesse sont écrites **à un seul endroit**, la classe `Politique`. Deux clients les appliquent : `Client`, synchrone (requests), et `ClientAsync`, asynchrone (httpx2). Le middleware Scrapy peut appeler la même `Politique`.
 
 | Exigence de l'énoncé | Où c'est fait |
 |---|---|
@@ -25,7 +25,7 @@ Toutes les requêtes de la Vigie, vers le site Wouri comme vers Wikimedia Common
 5. `noter(...)` : une ligne dans `requetes`, et le jeton de contrôle s'il y en a un.
 6. Réponse 429, 503 ou 5xx : `penaliser(source, attente)`. **Toute** la source est mise en pause (pas seulement cette URL), puis on réessaie, jusqu'à 4 essais.
 
-Une seule `Politique` existe par base (`Politique.partagee`). Dans une même exécution, requests, httpx2 et Scrapy partagent donc le même robots.txt, le même rythme et les mêmes pénalités.
+Une seule `Politique` existe par base (`Politique.partagee`). Dans une même exécution, requests, httpx2 et Playwright partagent donc le même robots.txt, le même rythme et les mêmes pénalités. Scrapy, lui, tourne dans un autre processus avec ses propres réglages.
 
 ## Utilisation par le groupe
 
@@ -46,7 +46,7 @@ async with ClientAsync() as c:
 
 # Base commune
 db.enregistrer("photos", {"annonce": "a0007", "url": u, "largeur": 800})   # sans doublon
-db.enregistrer_jeton("img:p6da217687f", jeton, source="exif")
+db.enregistrer_jeton("/images/a/p6da217687f-1200.jpg", jeton, source="exif")
 ```
 
 ### Navigateur Playwright (Sammy, captures M3)
