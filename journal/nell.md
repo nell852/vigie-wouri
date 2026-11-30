@@ -17,6 +17,6 @@
 | 30/11 04:00 | Relevé manuel des 30 annonces restantes de reference.csv (40/40, dont 4 photos reprises d'autres annonces) ; colonnes remises dans le format documenté | relevé |
 | 30/11 04:15 | Intégrations n° 1 et 2 (mesures ASI : 325 réponses 304, 23,5 Mo économisés), resultats.md (M1, M4, M6, ASI), procédure du jour J et script de répétition de la soutenance | soutenance |
 | 30/11 10:55 | Relevé de reference.csv revu (a0001 et a0017 corrigées) et complété par 10 annonces à bandeau : 50 annonces, 9 suspectes | relevé |
-| 30/11 11:50 | M1 : pont Scrapy / Politique (PolitiqueM1Middleware) ; correction : après un 429, les requêtes déjà planifiées attendent aussi | #8 |
-| 30/11 12:05 | Volet cyber repris : robot du 14 novembre, liste des photos avec GPS, nettoyage des métadonnées, 7 tests | #22, #23 |
-| 30/11 12:20 | Commons repris : API avec continuation, licences, crédits, 36 miniatures, 304 au 2e passage, 16 cas de test | #21 |
+| 30/11 11:36 | M1 : pont Scrapy / Politique (PolitiqueM1Middleware) ; correction : après un 429, les requêtes déjà planifiées attendent aussi | #8 |
+| 30/11 11:48 | Volet cyber repris : robot du 14 novembre, liste des photos avec GPS, nettoyage des métadonnées, 7 tests | #22, #23 |
+| 30/11 11:58 | Commons repris : API avec continuation, licences, crédits, 36 miniatures, 304 au 2e passage, 16 cas de test | #21 |
