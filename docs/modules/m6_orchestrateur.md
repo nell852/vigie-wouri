@@ -41,7 +41,7 @@ Chaque responsable crée **le module indiqué** et y écrit une fonction `execut
 | telechargements | `vigie/images/etape.py` | Nell (repris) |
 | commons | `vigie/commons/etape.py` | Mylène |
 | lecture | `vigie/lecture/etape.py` | Sammy |
-| securite | `vigie/securite/etape.py` | Mylène |
+| securite | `vigie/securite/etape.py` | Nell (repris) |
 | vision | `vigie/vision/etape.py` | Evra |
 | rapport | `vigie/rapport/etape.py` | Nell |
 | purge, mesures | `vigie/exploitation/purge.py`, `mesures.py` | Nell |
