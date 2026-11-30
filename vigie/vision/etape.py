@@ -4,7 +4,7 @@ Cette étape n'écrit que dans vision, rejets et un fichier de mesures : jamais 
 Le modèle ne peut donc pas changer le statut d'une annonce (voir aussi decision.py).
 
 Réglage VISION_ANNONCES (.env) : « toutes » (défaut) ou « reference » (annonces de reference.csv seulement).
-Compter environ 40 s par capture sans carte graphique. Une annonce déjà analysée aujourd'hui est passée.
+VISION_LIMITE=3 n'analyse que 3 captures (démonstration). Compter environ 40 s par capture sans carte graphique. Une annonce déjà analysée aujourd'hui est passée.
 """
 from __future__ import annotations
 
@@ -35,8 +35,10 @@ def a_analyser(ctx) -> list[dict]:
     captures = [dict(r) for r in ctx.base.lire("SELECT annonce, chemin, url FROM captures WHERE jour = ?", (ctx.jour,))]
     if os.environ.get("VISION_ANNONCES", "toutes").strip() == "reference":
         captures = [c for c in captures if c["annonce"] in reference]
-    return sorted((c for c in captures if c["annonce"] not in faites),
-                  key=lambda c: (c["annonce"] not in reference, c["annonce"]))
+    captures = sorted((c for c in captures if c["annonce"] not in faites),
+                      key=lambda c: (c["annonce"] not in reference, c["annonce"]))
+    limite = int(os.environ.get("VISION_LIMITE", "").strip() or 0)
+    return captures[:limite] if limite else captures
 
 
 def analyser(ctx, capture: dict) -> bool:

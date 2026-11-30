@@ -20,7 +20,7 @@ Les requêtes de la Vigie, vers le site Wouri comme vers Wikimedia Commons, pass
 
 1. `verifier(url)` : si l'adresse est sur le site Wouri, le robots.txt est lu une seule fois. Une adresse interdite lève `AccesInterdit` **avant** tout envoi.
 2. Sémaphore de la source : au plus 4 requêtes simultanées pour Wouri, 3 pour Commons.
-3. `attendre(source)` : on attend son créneau, et on en reprend un si un 429/503 est arrivé entre-temps. Deux requêtes Wouri sont séparées d'au moins le Crawl-delay (1 s aujourd'hui).
+3. `attendre(source)` : on attend son créneau, puis le **feu vert** (`feu_vert`), vérifié juste avant l'envoi : il refuse de partir pendant une pause 429/503, ou moins d'un Crawl-delay après l'envoi précédent. Sans lui, après une mise en veille de l'ordinateur, toutes les requêtes en attente partiraient d'un coup. Deux requêtes Wouri sont séparées d'au moins le Crawl-delay (1 s aujourd'hui).
 4. Envoi, **sans suivre les redirections automatiquement**. Chaque saut est vérifié dans le robots.txt, espacé et journalisé.
 5. `noter(...)` : une ligne dans `requetes`, et le jeton de contrôle s'il y en a un.
 6. Réponse 429, 503 ou 5xx : `penaliser(source, attente)`. **Toute** la source est mise en pause (pas seulement cette URL), puis on réessaie, jusqu'à 4 essais.

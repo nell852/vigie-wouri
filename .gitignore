@@ -15,6 +15,7 @@ donnees/captures/
 donnees/cache/
 donnees/mesures/
 donnees/securite/
+donnees/exports/
 donnees/miniatures/
 donnees/rapports/
 donnees/.vigie.lock
@@ -37,3 +38,6 @@ Thumbs.db
 
 # Répétitions de la soutenance (outils/repetition.py)
 repetitions/
+
+# Livrables assemblés (outils/livrables.py) : images et base, non versionnés
+livrables/

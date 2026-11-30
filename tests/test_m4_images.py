@@ -69,6 +69,18 @@ def _photos(ctx, *lignes):
         ctx.base.enregistrer("photos", {"annonce": annonce, "url": url, "largeur": largeur})
 
 
+def test_photos_des_partenaires(ctx):
+    _photos(ctx, ("a0001", "/images/a/p1-1200.jpg", 1200))
+    for partenaire, url, largeur in (("P01", "/images/a/p2-400.jpg", 400), ("P01", "/images/a/p2-800.jpg", 800),
+                                     ("P02", "/images/a/p2-800.jpg", 800)):      # même photo chez deux partenaires
+        ctx.base.enregistrer("photos_partenaires", {"partenaire": partenaire, "url": url, "largeur": largeur, "jour": ctx.jour})
+    bilan = etape.executer(ctx)
+    assert (bilan["photos"], bilan["photos_partenaires"], bilan["telechargees"], bilan["jetons_exif"]) == (1, 1, 2, 2)
+    lignes = [(r["annonce"], r["origine"]) for r in ctx.base.lire("SELECT * FROM images ORDER BY origine")]
+    assert lignes == [(None, "partenaire"), ("a0001", "wouri")]
+    assert etape.executer(ctx)["reponses_304"] == 2                              # 2e passage : rien à retélécharger
+
+
 def test_plus_grande_taille_seulement(ctx):
     _photos(ctx, ("a0001", "/images/a/p1-400.jpg", 400), ("a0001", "/images/a/p1-1200.jpg", 1200),
             ("a0002", "/images/a/p2-800.jpg", 800))
