@@ -10,3 +10,4 @@
 | 29/11 23:40 | Volet ASI (2/2) : timer systemd et cron, sauvegarde + test de restauration, alerte OnFailure, logrotate, installation WSL | #34 |
 | 29/11 23:55 | Aide au groupe : connexion CSRF (Sammy), encodage de groupe.env sous PowerShell (Evra), correction du README | #35 |
 | 30/11 00:25 | Suivi de l'avancement du groupe ; correction des faux positifs du contrôle garde-main | garde-main |
+| 30/11 00:40 | Répartition des 40 annonces du relevé manuel (10 par membre, lignes alternées), installation de Tesseract sur la machine de soutenance | reference |
