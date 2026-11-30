@@ -2,7 +2,7 @@
 
 Assemblé par `python outils/journal.py` à partir des fichiers `journal/<prenom>.md`, écrits et commités par chaque membre.
 
-Entrées : Nell 19, Evra 12, Sammy 1, Mylène 0.
+Entrées : Nell 21, Evra 12, Sammy 2, Mylène 0.
 
 | Date et heure | Membre | Ce qui a été fait | PR |
 |---|---|---|---|
@@ -31,10 +31,13 @@ Entrées : Nell 19, Evra 12, Sammy 1, Mylène 0.
 | 30/11 02:43 | Evra | Lancement d'une nouvelle collecte Scrapy pour vérifier les corrections et l'enregistrement des données dans la base commune. | PR |
 | 30/11 02:45 | Evra | Vérification intermédiaire de l'exécution : la collecte est toujours en cours. La validation finale des données et la vérification de l'absence de doublons restent à effectuer. | PR |
 | 30/11 03:00 | Nell | M1 : navigateur Playwright soumis à la politique (robots, Crawl-delay, UA, journal, jetons, cache statique) pour les captures de Sammy ; test de la collecte d'Evra corrigée (160 annonces) | navigateur |
+| 30/11 03:30 | Sammy | Captures Playwright des fiches, photos découvertes (table photos) | #49 |
 | 30/11 04:00 | Nell | Relevé manuel des 30 annonces restantes de reference.csv (40/40, dont 4 photos reprises d'autres annonces) ; colonnes remises dans le format documenté | relevé |
 | 30/11 04:15 | Nell | Intégrations n° 1 et 2 (mesures ASI : 325 réponses 304, 23,5 Mo économisés), resultats.md (M1, M4, M6, ASI), procédure du jour J et script de répétition de la soutenance | soutenance |
 | 30/11 10:55 | Nell | Relevé de reference.csv revu (a0001 et a0017 corrigées) et complété par 10 annonces à bandeau : 50 annonces, 9 suspectes | relevé |
 | 30/11 11:36 | Nell | M1 : pont Scrapy / Politique (PolitiqueM1Middleware) ; correction : après un 429, les requêtes déjà planifiées attendent aussi | #8 |
 | 30/11 11:48 | Nell | Volet cyber repris : robot du 14 novembre, liste des photos avec GPS, nettoyage des métadonnées, 7 tests | #22, #23 |
 | 30/11 11:58 | Nell | Commons repris : API avec continuation, licences, crédits, 36 miniatures, 304 au 2e passage, 16 cas de test | #21 |
-| 30/11 13:02 | Nell | Partie optionnelle, ma part : photos pièges (4 trouvées), règle de décision, comparaison modèle / OCR ; sauvegarde et exécution complète vérifiées sous WSL | #12 |
+| 30/11 12:58 | Nell | Partie optionnelle, ma part : photos pièges (4 trouvées), règle de décision, comparaison modèle / OCR ; sauvegarde et exécution complète vérifiées sous WSL | #12 |
+| 30/11 13:23 | Nell | Étape vision : appel local d'Ollama, réponse imposée par schéma et validée par Pydantic, raisonnement coupé ; mesure lancée sur les 50 annonces de référence | #12 |
+| 30/11 13:55 | Nell | resultats.md complété (M2, M3, vision, WSL), commande outils/montrer.py, export JSON facultatif | #6 |

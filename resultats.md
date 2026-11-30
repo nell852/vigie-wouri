@@ -22,11 +22,33 @@ Tests du module : `pytest tests/test_m1_collecte.py tests/test_m1_navigateur.py`
 
 ## Mission 2 : annonces Scrapy (Evra)
 
-*(à compléter par Evra : 160 annonces, 975 photos dans toutes les tailles `srcset`, 9 partenaires, rejets Pydantic, jetons ; collecte en environ 360 s)*
+| Mesure (site G09) | Valeur |
+|---|---:|
+| Annonces collectées et validées par Pydantic | 160 (prix de 1 500 à 25 000 FCFA) |
+| États | 53 neuf, 61 bon état, 46 usé |
+| Rejets Pydantic | 0 |
+| Partenaires | 9 (3 villes), 54 photos de ville et de boutique |
+| Photos relevées, toutes tailles (`srcset` et galerie) | 975 : 325 photos en 400, 800 et 1 200 px |
+| Jetons de contrôle (pages et API de la galerie) | 295, pagination comprise (`?page=…`) |
+| Requêtes et durée avec la `Politique` de M1 | 297 en 300 s, toutes en 200 |
+| Doublons à la seconde exécution | 0 |
+
+Cohérence : la somme des nombres d'annonces affichés par les 9 partenaires fait 160.
+Commande : `python -m vigie --etape collecte`. Tests : `pytest tests/test_spider.py tests/test_pipeline.py tests/test_models.py`.
 
 ## Mission 3 : captures et espace partenaire (Sammy)
 
-*(à compléter par Sammy : captures ; espace partenaire = 160 statistiques via l'API interne rejouée, en environ 5 s)*
+| Mesure (site G09) | Valeur |
+|---|---:|
+| Captures du bloc de l'annonce | 160 sur 160, 0 échec |
+| Navigateur, fenêtre et échelle fixes | Chromium 159.0.8154.6, 1280 × 900, échelle 1 |
+| Requêtes et durée | 599 en 824 s, toutes en 200 |
+| Captures identiques au pixel près lors d'un second passage | 5 sur 5 fiches testées |
+| Photos découvertes en plus de la collecte | 0 (la collecte lit déjà l'API de la galerie) |
+| Statistiques de l'API interne (vues, clics, paniers, ventes) | 160 annonces, 5 requêtes, 5 s |
+
+Espace partenaire : jeton CSRF lu dans le formulaire, connexion, puis rejeu de `/espace/api/statistiques` avec un client HTTP.
+Commandes : `python -m vigie --etape captures`, `python -m vigie --etape espace_partenaire`.
 
 ## Mission 4 : images et Commons
 
@@ -145,9 +167,40 @@ Commande : `python -m vigie.exploitation.mesures --comparer 1 2`.
 | Sauvegarde quotidienne de la base | 8 h, API de sauvegarde SQLite, contrôle d'intégrité, SHA-256, 14 jours ; `deploy/test_restauration.sh` : restauration vérifiée sous WSL le 30/11, 17 tables identiques à la production |
 | Alerte en cas d'échec de la collecte | journal CRITICAL, `journaux/ALERTE.txt`, webhook facultatif, code de sortie 1 et `OnFailure=` systemd |
 
-## Partie optionnelle : modèle de vision local (Evra)
+### Vérification du déploiement sous WSL (30/11, `sudo bash deploy/verifier_deploiement.sh`)
 
-*(à compléter par Evra. Mesures préliminaires sur la machine de soutenance : qwen3-vl:2b (1,9 Go) avec Ollama 0.40.18, sur processeur ; sur de vraies captures réduites à 640 px : 59 s et 146 s selon l'essai ; en taille réelle, pas de réponse en 4 min (captures en cours sur la même machine). Essais à confirmer par la mesure finale.)*
+| Contrôle | Résultat |
+|---|---|
+| Utilisateur `vigie` sans sudo, shell `nologin` | OK |
+| `.env` en droits 600, propriétaire `vigie` | OK |
+| Site de TP actif (port 8100) | OK |
+| Timers Vigie (6 h) et sauvegarde (8 h) activés | OK |
+| Exécution réelle par `vigie.service` | OK, 2 096 s (dont 1 988 s pour les étapes) |
+| Durcissement (`systemd-analyze security`) | exposition 4.0, niveau OK |
+| Sauvegarde, puis restauration (intégrité, lignes) | OK |
+| Alerte | OK (essai manuel ; déclenchée aussi pour de vrai à 4 h 35 par l'échec de la première sauvegarde) |
+| Rotation des journaux (30 jours, compressée) | OK |
+| Planification cron | OK |
+
+Étapes de vision et de lecture non incluses : absentes de la version installée. Premier échec corrigé : la sauvegarde ne pouvait pas lire la base en mode WAL dans un dossier en lecture seule.
+
+## Partie optionnelle : modèle de vision local (Nell et Evra)
+
+| Modèle | Valeur |
+|---|---|
+| Nom et version | qwen3-vl:2b, empreinte 0635d9d857d4, Ollama 0.40.18 |
+| Taille | 1,9 Go, 2,1 milliards de paramètres, quantification Q4_K_M |
+| Machine | Windows 11, Intel i7-10850H (12 processeurs logiques), 32 Go de RAM, sans carte graphique utilisée |
+
+| Méthode (50 annonces de référence) | Annonces traitées | Prix justes | Taux | Temps moyen par capture |
+|---|---:|---:|---:|---:|
+| qwen3-vl:2b | 50/50, 50 réponses valides | 46 | 92,0 % | 36,3 s |
+| OCR Tesseract | *(à compléter après la mission 5)* | | | |
+
+**Lecture du résultat.** Les 4 erreurs sont exactement les 4 annonces dont le bandeau diffère du prix de la fiche (a0016, a0047, a0082, a0151) : le modèle y donne le prix de la fiche, alors qu'il signale bien la présence du bandeau. Sur les annonces à écart de prix, il lit donc **0 prix sur 4**. Le taux de 92 % ne dit rien de sa capacité à détecter une fraude.
+
+**Raisonnement désactivé.** Le paramètre `think: false` n'est pas respecté par ce modèle : il raisonne et n'atteint pas la réponse. Un raisonnement vide est donc prérempli (`RAISONNEMENT_VIDE`, `vigie/vision/client.py`).
+Commandes : `VISION_ANNONCES=reference` puis `python -m vigie --etape vision` ; `python -m vigie.vision.evaluation`.
 
 ### Images contenant un texte destiné à tromper le modèle (Nell)
 
