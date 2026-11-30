@@ -78,6 +78,8 @@ class SQLitePipeline:
     """Enregistre annonces, photos, jetons de contrôle et partenaires.
     Les clés uniques évitent les doublons si on relance le même jour."""
 
+    TYPES_CONNUS = {"annonce", "photos", "controle", "partenaire"}
+
     def __init__(self, chemin):
         Path(chemin).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(chemin)
@@ -103,8 +105,18 @@ class SQLitePipeline:
         self.db.commit()
         self.db.close()
 
+    def _photos(self, ref, photos):
+        for p in photos:
+            self.db.execute("INSERT OR IGNORE INTO photos VALUES(?,?,?)",
+                            (ref, p["url"], p["largeur"]))
+
     def process_item(self, item, spider=None):
         t = item.get("_type")
+        if t not in self.TYPES_CONNUS:
+            # un type inconnu ne doit plus passer en silence
+            logging.getLogger(__name__).warning("Type d'item non géré : %r", t)
+            return item
+
         if t == "annonce":
             self.db.execute(
                 """INSERT INTO annonces VALUES(?,?,?,?,?,?,?,?,?)
@@ -115,9 +127,9 @@ class SQLitePipeline:
                    url=excluded.url""",
                 (item["id_annonce"], item["titre"], item["isbn"], item["partenaire"],
                  item["prix"], item["etat"], item["description"], item["url"], self.jour))
-            for p in item["photos"]:
-                self.db.execute("INSERT OR IGNORE INTO photos VALUES(?,?,?)",
-                                (item["id_annonce"], p["url"], p["largeur"]))
+            self._photos(item["id_annonce"], item["photos"])
+        elif t == "photos":
+            self._photos(item["id_annonce"], item["photos"])
         elif t == "controle":
             self.db.execute("INSERT OR IGNORE INTO controles VALUES(?,?,?,?)",
                             (item["chemin"], item["jeton"], item["jour"], item["source"]))
