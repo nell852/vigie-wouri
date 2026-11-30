@@ -38,12 +38,12 @@ Chaque responsable crée **le module indiqué** et y écrit une fonction `execut
 | collecte | `vigie/scrapy_wouri/etape.py` | Evra |
 | captures | `vigie/rendu/captures.py` | Sammy |
 | espace_partenaire | `vigie/rendu/espace_partenaire.py` | Sammy |
-| telechargements | `vigie/images/etape.py` | Mylène |
+| telechargements | `vigie/images/etape.py` | Nell (repris) |
 | commons | `vigie/commons/etape.py` | Mylène |
 | lecture | `vigie/lecture/etape.py` | Sammy |
 | securite | `vigie/securite/etape.py` | Mylène |
 | vision | `vigie/vision/etape.py` | Evra |
-| rapport | `vigie/rapport/etape.py` | Sammy |
+| rapport | `vigie/rapport/etape.py` | Nell |
 | purge, mesures | `vigie/exploitation/purge.py`, `mesures.py` | Nell |
 
 ```python
