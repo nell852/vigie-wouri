@@ -31,7 +31,9 @@ fi
 [[ -d "$SITE_SRC" ]] || { echo "Site introuvable : $SITE_SRC"; exit 1; }
 
 echo "== 1. Paquets système"
-apt-get update -qq
+# Un dépôt tiers cassé (ex. ancien dépôt Kubernetes fermé en 2024) fait échouer « apt-get update »
+# alors que les dépôts Ubuntu, d'où viennent nos paquets, se sont bien mis à jour : on continue.
+apt-get update -qq || echo "  ⚠ apt-get update signale des dépôts tiers en erreur : on continue avec les dépôts disponibles"
 apt-get install -y -qq python3-venv sqlite3 logrotate tesseract-ocr tesseract-ocr-fra fonts-dejavu-core curl >/dev/null
 
 echo "== 2. Utilisateurs dédiés (sans droits d'administration)"
