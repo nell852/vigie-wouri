@@ -145,6 +145,23 @@ Commande : `python -m vigie.exploitation.mesures --comparer 1 2`.
 | Sauvegarde quotidienne de la base | 8 h, API de sauvegarde SQLite, contrôle d'intégrité, SHA-256, 14 jours ; `deploy/test_restauration.sh` : restauration vérifiée sous WSL le 30/11, 17 tables identiques à la production |
 | Alerte en cas d'échec de la collecte | journal CRITICAL, `journaux/ALERTE.txt`, webhook facultatif, code de sortie 1 et `OnFailure=` systemd |
 
+### Vérification du déploiement sous WSL (30/11, `sudo bash deploy/verifier_deploiement.sh`)
+
+| Contrôle | Résultat |
+|---|---|
+| Utilisateur `vigie` sans sudo, shell `nologin` | OK |
+| `.env` en droits 600, propriétaire `vigie` | OK |
+| Site de TP actif (port 8100) | OK |
+| Timers Vigie (6 h) et sauvegarde (8 h) activés | OK |
+| Exécution réelle par `vigie.service` | OK, 2 096 s (dont 1 988 s pour les étapes) |
+| Durcissement (`systemd-analyze security`) | exposition 4.0, niveau OK |
+| Sauvegarde, puis restauration (intégrité, lignes) | OK |
+| Alerte | OK (essai manuel ; déclenchée aussi pour de vrai à 4 h 35 par l'échec de la première sauvegarde) |
+| Rotation des journaux (30 jours, compressée) | OK |
+| Planification cron | OK |
+
+Étapes de vision et de lecture non incluses : absentes de la version installée. Premier échec corrigé : la sauvegarde ne pouvait pas lire la base en mode WAL dans un dossier en lecture seule.
+
 ## Partie optionnelle : modèle de vision local (Evra)
 
 *(à compléter par Evra. Mesures préliminaires sur la machine de soutenance : qwen3-vl:2b (1,9 Go) avec Ollama 0.40.18, sur processeur ; sur de vraies captures réduites à 640 px : 59 s et 146 s selon l'essai ; en taille réelle, pas de réponse en 4 min (captures en cours sur la même machine). Essais à confirmer par la mesure finale.)*
