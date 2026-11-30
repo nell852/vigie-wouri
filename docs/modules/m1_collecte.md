@@ -49,6 +49,26 @@ db.enregistrer("photos", {"annonce": "a0007", "url": u, "largeur": 800})   # san
 db.enregistrer_jeton("img:p6da217687f", jeton, source="exif")
 ```
 
+### Navigateur Playwright (Sammy, captures M3)
+
+Chromium envoie ses propres requêtes (page, CSS, JavaScript, images, API de la galerie). Elles **ne passent
+pas** par `Client`. `vigie/collecte/navigateur.py` les intercepte toutes et leur applique la même `Politique` :
+robots.txt, site tiers bloqué, Crawl-delay, User-Agent, journal `requetes`, jetons, pause après un 429.
+La fenêtre (1280 × 900) et l'échelle (1) sont fixes, donc les captures restent comparables d'un jour à l'autre.
+
+```python
+from vigie.collecte.navigateur import navigateur, aller, description
+with navigateur(ctx.config, ctx.base) as page:
+    aller(page, "/annonce/le-chant-du-mont-cameroun-a0001")    # réessaie en cas de 429/503
+    # ... faire défiler la galerie, attendre la fin du rendu ...
+    page.locator("article.annonce").screenshot(path=...)
+    navigateur_utilise = description(page)                   # pour captures.navigateur
+```
+
+Intercepter les requêtes **désactive le cache HTTP** de Chromium. La Vigie garde donc en mémoire CSS, JavaScript
+et polices : une seule requête chacun pour tout le parcours. Mesure sur le site G09 : environ 6 s par fiche
+(page, API de la galerie et 2 à 3 images, au rythme de 1 requête par seconde).
+
 ### Scrapy (Evra)
 
 Scrapy a son propre moteur de téléchargement. On lui branche la même `Politique` avec un middleware de téléchargement :
