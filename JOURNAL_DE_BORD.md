@@ -2,7 +2,7 @@
 
 Assemblé par `python outils/journal.py` à partir des fichiers `journal/<prenom>.md`, écrits et commités par chaque membre.
 
-Entrées : Nell 23, Evra 12, Sammy 3, Mylène 0.
+Entrées : Nell 24, Evra 12, Sammy 3, Mylène 0.
 
 | Date et heure | Membre | Ce qui a été fait | PR |
 |---|---|---|---|
@@ -44,3 +44,4 @@ Entrées : Nell 23, Evra 12, Sammy 3, Mylène 0.
 | 30/11 13:55 | Nell | resultats.md complété (M2, M3, vision, WSL), commande outils/montrer.py, export JSON facultatif | #6 |
 | 30/11 14:18 | Nell | Test du rythme de Scrapy rendu moins sensible à la charge de la CI (échec une fois sur 25) | #63 |
 | 30/11 14:43 | Nell | Mission 5 : étape lecture (OCR, statuts, photos en double, 160 jetons visuels sur 160), 15 tests ; fiches M2, M5 et vision | #15, #12 |
+| 30/11 15:30 | Nell | Photos des partenaires téléchargées ; M1 : pas de rafale après une mise en veille (défaut trouvé en répétition) ; assemblage des livrables et versions PDF (outils/livrables.py) | #6 |

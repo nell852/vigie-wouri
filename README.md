@@ -180,7 +180,7 @@ Co-authored-by: Prénom Nom <adresse-github-de-l-autre>
 ## 4. Ce qui ne va JAMAIS dans Git
 
 - `.env`, `groupe.env` (secrets) ;
-- les images, captures et bases SQLite produites (la base finale est ajoutée à la fin, dans `livrables/`, par Nell) ;
+- les images, captures et bases SQLite produites (elles sont rassemblées dans `livrables/`, hors Git, par `python outils/livrables.py`) ;
 - le dossier du site du prof ;
 - du code d'un autre groupe (éliminatoire).
 

@@ -160,7 +160,7 @@ th, td {{ padding:8px 10px; border-bottom:1px solid var(--trait); text-align:lef
 th {{ color:var(--doux); font-size:13px; }} td.n {{ text-align:right; white-space:nowrap; }}
 td img, figure img {{ width:160px; border-radius:6px; border:1px solid var(--trait); }}
 .galerie {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }}
-figure {{ margin:0; background:var(--carte); border:1px solid var(--trait); border-radius:8px; padding:8px; font-size:13px; }}
+figure {{ overflow-wrap:anywhere; margin:0; background:var(--carte); border:1px solid var(--trait); border-radius:8px; padding:8px; font-size:13px; }}
 a {{ color:var(--accent); }} .defile {{ overflow-x:auto; }}
 </style></head><body><main>
 <h1>Rapport de la Vigie : groupe {e(d['groupe'])}</h1>
@@ -168,7 +168,7 @@ a {{ color:var(--accent); }} .defile {{ overflow-x:auto; }}
 · {c['requetes']} requêtes HTTP · {c['jetons']} jetons de contrôle collectés</p>
 <section class="chiffres">{cartes}</section>
 
-<h2>Annonces signalées : prix affiché différent du prix saisi</h2><div class="defile">{sig}</div>
+<h2>Annonces suspectes : prix affiché différent du prix saisi, ou photo réutilisée</h2><div class="defile">{sig}</div>
 <h2>Annonces signalées : photo presque identique à celle d'une autre annonce</h2><div class="defile">{dbl}</div>
 <h2>Photos contenant une position GPS (à nettoyer avant republication)</h2><div class="defile">{gps}</div>
 <h2>Images libres de Wikimedia Commons retenues, avec mention de crédit</h2>{com}
