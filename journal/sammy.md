@@ -3,4 +3,5 @@
 | Date et heure | Ce que j'ai fait | PR |
 |---|---|---|
 | 30/11 01:30 | Connexion Ã  l'espace partenaire (jeton CSRF) et rejeu de l'API des statistiques | #39 |
-| 30/11 13:45 | Extraction du prix affiché et du prix du bandeau depuis le texte OCR ; ajout des tests associés (120 tests réussis, 1 ignoré) | En attente |
+| 30/11 03:30 | Captures Playwright des fiches, photos dÃ©couvertes (table photos) | #49 |
+| 30/11 13:45 | Extraction du prix affichÃ© et du prix du bandeau depuis le texte OCR ; ajout des tests associÃ©s (120 tests rÃ©ussis, 1 ignorÃ©) | En attente |
