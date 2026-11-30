@@ -17,6 +17,7 @@ class ServeurFactice:
         self.routes = routes
         self.recues: list[tuple[float, str, str]] = []
         self.appels: dict[str, int] = {}
+        self.entetes: dict[str, dict] = {}          # en-têtes de la dernière requête reçue, par chemin
         self.en_cours = 0
         self.max_simultanees = 0
         self._verrou = threading.Lock()
@@ -28,6 +29,7 @@ class ServeurFactice:
                     serveur.recues.append((time.monotonic(), methode, self.path))
                     n = serveur.appels.get(self.path, 0) + 1
                     serveur.appels[self.path] = n
+                    serveur.entetes[self.path.split("?")[0]] = dict(self.headers)
                     serveur.en_cours += 1
                     serveur.max_simultanees = max(serveur.max_simultanees, serveur.en_cours)
                 try:
@@ -36,7 +38,8 @@ class ServeurFactice:
                     self.send_response(statut)
                     for k, v in entetes.items():
                         self.send_header(k, v)
-                    self.send_header("Content-Length", str(len(corps)))
+                    if "Content-Length" not in entetes:      # une route peut annoncer une fausse taille
+                        self.send_header("Content-Length", str(len(corps)))
                     self.end_headers()
                     self.wfile.write(corps)
                 finally:
