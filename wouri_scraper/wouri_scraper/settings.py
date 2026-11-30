@@ -8,12 +8,15 @@
 #     https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 
 import os
-
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()  # lit le fichier .env (absent du dépôt Git)
+# Racine du dépôt (vigie-wouri/) :
+# settings.py est dans vigie-wouri/wouri_scraper/wouri_scraper/
+RACINE = Path(__file__).resolve().parents[2]
+
+load_dotenv(RACINE / ".env")  # lit le fichier .env (absent du dépôt Git)
 
 BOT_NAME = "wouri_scraper"
 
@@ -25,9 +28,10 @@ ADDONS = {}
 # --- Paramètres propres au projet (tout vient du .env, rien en dur) ---
 GROUPE = os.getenv("WOURI_GROUPE", "G00")
 BASE_URL = os.getenv("WOURI_BASE_URL", "http://127.0.0.1:8000")
+CONTACT_EMAIL = os.getenv("VIGIE_COURRIEL") or os.getenv("CONTACT_EMAIL", "")
+
 _db = Path(os.getenv("DB_PATH", "donnees/vigie.db"))
 DB_PATH = str(_db if _db.is_absolute() else RACINE / _db)
-CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")
 
 
 # Crawl responsibly by identifying yourself (and your website) on the user-agent
