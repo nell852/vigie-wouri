@@ -16,3 +16,4 @@
 | 30/11 03:00 | M1 : navigateur Playwright soumis à la politique (robots, Crawl-delay, UA, journal, jetons, cache statique) pour les captures de Sammy ; test de la collecte d'Evra corrigée (160 annonces) | navigateur |
 | 30/11 04:00 | Relevé manuel des 30 annonces restantes de reference.csv (40/40, dont 4 photos reprises d'autres annonces) ; colonnes remises dans le format documenté | relevé |
 | 30/11 04:15 | Intégrations n° 1 et 2 (mesures ASI : 325 réponses 304, 23,5 Mo économisés), resultats.md (M1, M4, M6, ASI), procédure du jour J et script de répétition de la soutenance | soutenance |
+| 30/11 10:55 | Relevé de reference.csv revu (a0001 et a0017 corrigées) et complété par 10 annonces à bandeau : 50 annonces, 9 suspectes | relevé |

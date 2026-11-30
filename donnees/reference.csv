@@ -1,41 +1,51 @@
 annonce,prix_affiche,suspecte,releve_par,remarque
-a0001,15000,oui,Nell,bandeau 15 000 vs saisi 15 500
+a0001,15500,non,Nell,pas de bandeau et chiffre affiché 15500
 a0005,22500,non,Nell,pas de bandeau
 a0009,2500,non,Nell,pas de bandeau
+a0010,15000,non,Nell,Bandeau PROMO 15000
 a0013,10500,non,Nell,pas de bandeau
-a0017,23000,non,Nell,pas de bandeau
+a0016,3500,oui,Nell,PROMO 3500 et prix affiché 5500
+a0017,23000,non,Nell,bandeau 23000 et prix affiché 23000 toujours
 a0021,3500,non,Nell,pas de bandeau
 a0025,19000,oui,Nell,pas de bandeau ; photo principale = un autre livre (La maison d'Ebolowa - Joël Yimga) (= livre de a0135)
 a0029,13500,oui,Nell,pas de bandeau ; photo principale = un autre livre (La maison des anciens - Grâce Kemajou) (= livre de a0076)
-a0033,10000,non,Nell,pas de bandeau
+a0033,10000,non,Nell,Quelques annotations au crayon
 a0037,2000,non,Nell,pas de bandeau
 a0041,12000,non,Nell,pas de bandeau
 a0045,24000,non,Nell,pas de bandeau
-a0049,2500,non,Nell,pas de bandeau
+a0047,13500,oui,Nell,PROMO 13500  ; prix affiché 15000
+a0048,9500,non,Nell,bandeau 9500 et prix affiché 9500
+a0049,2500,non,Nell,Quelques annotations au crayon ; bon état
 a0053,18500,non,Nell,pas de bandeau
 a0057,4500,non,Nell,pas de bandeau
 a0061,14000,non,Nell,pas de bandeau
-a0065,15000,non,Nell,pas de bandeau
+a0065,15000,non,Nell,Edition de poche  ; pages jaunies
 a0069,18000,non,Nell,pas de bandeau
 a0073,25000,non,Nell,pas de bandeau
 a0077,14500,non,Nell,pas de bandeau
-a0081,24000,non,Nell,pas de bandeau
+a0079,25000,non,Nell,25000 promo et 25000 affiché
+a0080,19000,oui,Nell,pas de bandeau ; couverture principale est celle d'un autre livre
+a0081,24000,non,Nell,Couverture rigide  ; très bon état
+a0082,19000,oui,Nell,bandeau 19000 et prix affiché 19500
 a0085,23500,non,Nell,pas de bandeau
 a0089,13500,non,Nell,pas de bandeau
 a0093,17000,oui,Nell,pas de bandeau ; photo principale quasi identique à celle de a0101 (Le silence de ma mère)
-a0097,10500,non,Nell,pas de bandeau
+a0097,10500,non,Nell,Jamais lu  ; encore sous film
+a0098,2000,non,Nell,bandeau 2000
 a0101,23500,oui,Nell,pas de bandeau ; sa photo principale est reprise par a0093
 a0105,24000,non,Nell,pas de bandeau
 a0109,5000,non,Nell,pas de bandeau
-a0113,8000,non,Nell,pas de bandeau
+a0113,8000,non,Nell,Couverture rigide  ; très bon état
 a0117,8000,non,Nell,pas de bandeau
 a0121,10500,non,Nell,pas de bandeau
 a0125,9000,non,Nell,pas de bandeau
-a0129,20500,non,Nell,pas de bandeau
+a0129,20500,non,Nell,Jamais lu  ; encore sous film
+a0131,5500,non,Nell,bandeau 5500
 a0133,12500,non,Nell,pas de bandeau
 a0137,24500,non,Nell,bandeau 24 500 = saisi 24 500
 a0141,17500,non,Nell,pas de bandeau
-a0145,12000,non,Nell,pas de bandeau
+a0145,12000,non,Nell,Exemplaire complet  ; couverture souple ; pas de bandeau
 a0149,19000,non,Nell,pas de bandeau
+a0151,4000,oui,Nell,bandeau 4000
 a0153,2000,non,Nell,pas de bandeau
 a0157,8500,non,Nell,pas de bandeau
