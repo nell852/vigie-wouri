@@ -56,13 +56,24 @@ CREATE TABLE IF NOT EXISTS controles (
 
 -- ------------------------------------------------------------------ M2 : Scrapy (Evra)
 CREATE TABLE IF NOT EXISTS partenaires (
-    id            TEXT PRIMARY KEY,
+    id            TEXT PRIMARY KEY,   -- data-id de la page partenaire (ou fin de l'adresse)
     nom           TEXT,
     ville         TEXT,
     url           TEXT,
     description   TEXT,
+    adresse       TEXT,
+    depuis        TEXT,
+    nb_annonces   INTEGER,
     date_collecte TEXT,
     jour          TEXT
+);
+
+CREATE TABLE IF NOT EXISTS photos_partenaires (
+    partenaire TEXT NOT NULL,         -- partenaires.id
+    url        TEXT NOT NULL,
+    largeur    INTEGER,
+    jour       TEXT,
+    UNIQUE (partenaire, url)
 );
 
 CREATE TABLE IF NOT EXISTS annonces (
