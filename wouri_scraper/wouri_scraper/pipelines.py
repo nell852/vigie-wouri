@@ -34,7 +34,21 @@ CREATE TABLE IF NOT EXISTS controles(
     UNIQUE(chemin, jour, source));
 CREATE TABLE IF NOT EXISTS partenaires(
     url TEXT PRIMARY KEY, nom TEXT);
+CREATE TABLE IF NOT EXISTS photos_partenaires(
+    partenaire TEXT, url TEXT, largeur INTEGER,
+    UNIQUE(partenaire, url));
 """
+
+# Colonnes ajoutées à partenaires (migration sans perte pour une base existante)
+COLONNES_PARTENAIRES = {
+    "id_partenaire": "TEXT",
+    "adresse": "TEXT",
+    "ville": "TEXT",
+    "depuis": "TEXT",
+    "nb_annonces": "INTEGER",
+    "description": "TEXT",
+    "date_collecte": "TEXT",
+}
 
 
 class ValidationPipeline:
@@ -68,7 +82,15 @@ class SQLitePipeline:
         Path(chemin).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(chemin)
         self.db.executescript(SCHEMA)
+        self._migrer()
+        self.db.commit()
         self.jour = date.today().isoformat()
+
+    def _migrer(self):
+        existantes = {r[1] for r in self.db.execute("PRAGMA table_info(partenaires)")}
+        for col, typ in COLONNES_PARTENAIRES.items():
+            if col not in existantes:
+                self.db.execute(f"ALTER TABLE partenaires ADD COLUMN {col} {typ}")
 
     @classmethod
     def from_crawler(cls, crawler):
@@ -100,7 +122,22 @@ class SQLitePipeline:
             self.db.execute("INSERT OR IGNORE INTO controles VALUES(?,?,?,?)",
                             (item["chemin"], item["jeton"], item["jour"], item["source"]))
         elif t == "partenaire":
-            self.db.execute("INSERT OR REPLACE INTO partenaires VALUES(?,?)",
-                            (item["url"], item["nom"]))
+            self.db.execute(
+                """INSERT INTO partenaires(url, nom, id_partenaire, adresse, ville,
+                       depuis, nb_annonces, description, date_collecte)
+                   VALUES(?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(url) DO UPDATE SET
+                   nom=excluded.nom, id_partenaire=excluded.id_partenaire,
+                   adresse=excluded.adresse, ville=excluded.ville,
+                   depuis=excluded.depuis, nb_annonces=excluded.nb_annonces,
+                   description=excluded.description,
+                   date_collecte=excluded.date_collecte""",
+                (item["url"], item["nom"], item.get("id_partenaire"),
+                 item.get("adresse"), item.get("ville"), item.get("depuis"),
+                 item.get("nb_annonces"), item.get("description"), self.jour))
+            ref = item.get("id_partenaire") or item["url"]
+            for p in item.get("photos", []):
+                self.db.execute("INSERT OR IGNORE INTO photos_partenaires VALUES(?,?,?)",
+                                (ref, p["url"], p["largeur"]))
         self.db.commit()
         return item

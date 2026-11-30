@@ -19,8 +19,14 @@ def largeur_depuis_url(url: str):
     return int(m.group(1)) if m else None
 
 
+def chemin_complet(url: str) -> str:
+    """'http://h/annonces/?page=2' -> '/annonces/?page=2' (la requête fait partie du chemin)."""
+    u = urlparse(url)
+    return u.path + (f"?{u.query}" if u.query else "")
+
+
 def extraire_jsonld(response) -> dict:
-    """Retourne le bloc JSON-LD le plus utile (Product/Book), même dans une liste ou un @graph."""
+    """Retourne le bloc JSON-LD le plus utile, même dans une liste ou un @graph."""
     for bloc in response.css('script[type="application/ld+json"]::text').getall():
         try:
             data = json.loads(bloc)
@@ -53,7 +59,7 @@ def normaliser_etat(valeur: str) -> str:
         return "neuf"
     if "bon" in v or "good" in v:
         return "bon état"
-    if "usé" in v or "use" in v or "used" in v:
+    if "usé" in v or "used" in v:
         return "usé"
     return v
 
@@ -62,7 +68,7 @@ def extraire_jeton(response):
     return response.css('meta[name="wouri-controle"]::attr(content)').get()
 
 
-def extraire_photos(response):
+def extraire_photos(response, selecteur="main img, main source"):
     photos, vues = [], set()
 
     def ajouter(url, largeur):
@@ -71,7 +77,7 @@ def extraire_photos(response):
             vues.add(url)
             photos.append({"url": url, "largeur": largeur})
 
-    for el in response.css("main img, main source"):
+    for el in response.css(selecteur):
         srcset = el.attrib.get("srcset") or el.attrib.get("data-srcset")
         if srcset:
             for u, w in parse_srcset(srcset):
@@ -101,13 +107,32 @@ def construire_annonce(response) -> dict:
         "_type": "annonce",
         "id_annonce": id_annonce,
         "titre": (ld.get("name") or response.css("h1::text").get("")).strip(),
-        "isbn": str(ld.get("isbn") or response.css(".isbn::text").get("")),
-        "partenaire": (nom_vendeur or response.css(".vendeur::text").get("")).strip(),
+        "isbn": str(ld.get("isbn") or response.css("table.details td::text").get("")),
+        "partenaire": (nom_vendeur or response.css(".vendeur a::text").get("")).strip(),
         "prix": nettoyer_prix(offre.get("price")) or nettoyer_prix(texte_prix),
         "etat": normaliser_etat(str(offre.get("itemCondition") or ld.get("itemCondition") or texte_etat)),
         "description": ld.get("description") or response.css(".description::text").get("").strip(),
         "url": response.url,
         "photos": extraire_photos(response),
+    }
+
+
+def construire_partenaire(response) -> dict:
+    sel = "section.partenaire"
+    adresse = (response.css(f"{sel} .adresse::text").get() or "").strip()
+    m_date = re.search(r"\d{4}-\d{2}-\d{2}", response.css(f"{sel} .depuis::text").get() or "")
+    m_nb = re.search(r"\d+", response.css(f"{sel} .nb-annonces::text").get() or "")
+    return {
+        "_type": "partenaire",
+        "url": response.url,
+        "id_partenaire": response.css(f"{sel}::attr(data-id)").get() or "",
+        "nom": (response.css("h1::text").get() or "").strip(),
+        "adresse": adresse,
+        "ville": adresse.split(",")[-1].strip() if adresse else "",
+        "depuis": m_date.group(0) if m_date else None,
+        "nb_annonces": int(m_nb.group(0)) if m_nb else None,
+        "description": (response.css(f"{sel} > p:not([class])::text").get() or "").strip(),
+        "photos": extraire_photos(response, ".photos-ville img"),
     }
 
 
@@ -124,7 +149,7 @@ class AnnoncesSpider(scrapy.Spider):
     def _controle(self, response):
         jeton = extraire_jeton(response)
         if jeton:
-            yield {"_type": "controle", "chemin": urlparse(response.url).path,
+            yield {"_type": "controle", "chemin": chemin_complet(response.url),
                    "jeton": jeton, "jour": date.today().isoformat(), "source": "html"}
 
     def parse_liste(self, response):
@@ -138,14 +163,15 @@ class AnnoncesSpider(scrapy.Spider):
     def parse_annonce(self, response):
         yield from self._controle(response)
         yield construire_annonce(response)
+        lien = response.css("p.vendeur a::attr(href)").get()
+        if lien:                                   # le filtre de doublons évite les revisites
+            yield response.follow(lien, callback=self.parse_partenaire)
 
     def parse_partenaires(self, response):
         yield from self._controle(response)
-        for href in response.css("main a::attr(href)").getall():
-            if "/partenaire" in href and href.rstrip("/") != "/partenaires":   # À CONFIRMER
-                yield response.follow(href, callback=self.parse_partenaire)
+        for href in response.css("ul.partenaires li a::attr(href)").getall():
+            yield response.follow(href, callback=self.parse_partenaire)
 
     def parse_partenaire(self, response):
         yield from self._controle(response)
-        yield {"_type": "partenaire", "url": response.url,
-               "nom": response.css("h1::text").get("").strip()}
+        yield construire_partenaire(response)
