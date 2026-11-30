@@ -33,3 +33,6 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Répétitions de la soutenance (outils/repetition.py)
+repetitions/
