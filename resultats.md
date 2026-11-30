@@ -69,7 +69,7 @@ Commande : `python -m vigie --etape commons`. Tests : `pytest tests/test_m4_comm
 |---|---|
 | Une seule commande | `python -m vigie` : 11 étapes enchaînées (`python -m vigie --liste`) |
 | Étape en échec journalisée, sans arrêter les suivantes | testé (`test_etape_en_echec_n_interrompt_pas_les_suivantes`) ; statut `partiel`, alerte si la collecte échoue |
-| Tests sans le site | **79 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
+| Tests sans le site | **105 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
 | 2e exécution le même jour sans doublon | exécutions n° 1 et n° 2 : 160 annonces, 975 photos, 325 images, 623 jetons dans les deux cas ; testé (`test_seconde_execution_meme_jour_sans_doublon`) |
 | Rapport à chaque exécution | `donnees/rapports/rapport-dernier.html` + miniatures (nombres, annonces signalées avec capture, doublons, photos GPS, crédits Commons, erreurs) |
 | Répétition de la soutenance | `python outils/repetition.py --groupe G42 --secret … --sauf vision` (nouveau code, nouveau secret, base vide) |
@@ -147,4 +147,4 @@ Commande : `python -m vigie.exploitation.mesures --comparer 1 2`.
 
 ## Partie optionnelle : modèle de vision local (Evra)
 
-*(à compléter par Evra. Mesures préliminaires sur la machine de soutenance : qwen3-vl:2b (1,9 Go) avec Ollama 0.40.18, sur processeur ; environ 16 s par image une fois le modèle chargé, environ 70 s pour la première.)*
+*(à compléter par Evra. Mesures préliminaires sur la machine de soutenance : qwen3-vl:2b (1,9 Go) avec Ollama 0.40.18, sur processeur ; sur de vraies captures réduites à 640 px : 59 s et 146 s selon l'essai ; en taille réelle, pas de réponse en 4 min (captures en cours sur la même machine). Essais à confirmer par la mesure finale.)*
