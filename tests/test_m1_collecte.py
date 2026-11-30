@@ -219,3 +219,15 @@ def test_env_absent_du_depot():
     ignores = (racine / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert ".env" in ignores
     assert (racine / ".env.example").exists()
+
+
+def test_partenaires_et_photos_partenaires(base_test):
+    from vigie.base import db
+    for _ in range(2):
+        db.enregistrer("partenaires", {"id": "librairie-des-peuples", "nom": "Librairie des Peuples",
+                                       "ville": "Bafoussam", "adresse": "Marché A, Bafoussam", "depuis": "2026-09",
+                                       "nb_annonces": 12, "jour": "2026-11-30"})
+        db.enregistrer("photos_partenaires", {"partenaire": "librairie-des-peuples", "url": "/images/v/v1-800.jpg",
+                                              "largeur": 800, "jour": "2026-11-30"})
+    assert db.lire("SELECT nb_annonces FROM partenaires")[0]["nb_annonces"] == 12
+    assert db.lire("SELECT COUNT(*) n FROM photos_partenaires")[0]["n"] == 1

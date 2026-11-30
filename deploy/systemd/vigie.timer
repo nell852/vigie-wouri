@@ -1,0 +1,15 @@
+# Déclenche la Vigie chaque matin à 6 h 00, heure de Douala.
+
+[Unit]
+Description=Exécution quotidienne de la Vigie Wouri
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 Africa/Douala
+# Machine éteinte à 6 h : l'exécution est rattrapée au démarrage.
+Persistent=true
+# Étale le démarrage (jusqu'à 5 min) : pas d'heure ronde prévisible pour le site visité.
+RandomizedDelaySec=5min
+Unit=vigie.service
+
+[Install]
+WantedBy=timers.target

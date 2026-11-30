@@ -1,0 +1,7 @@
+# Exécution planifiée avec cron (alternative au timer systemd : l'énoncé accepte l'un ou l'autre).
+# Installation : crontab -u vigie deploy/crontab.txt
+# Format : minute heure jour-du-mois mois jour-de-la-semaine commande
+# Si la commande échoue (code de sortie non nul), le script d'alerte est appelé.
+CRON_TZ=Africa/Douala
+0 6 * * * cd /opt/vigie/app && PLAYWRIGHT_BROWSERS_PATH=/opt/vigie/ms-playwright HOME=/var/lib/vigie /opt/vigie/venv/bin/python -m vigie >> journaux/cron.log 2>&1 || /opt/vigie/app/deploy/alerte_systemd.sh cron-vigie
+0 8 * * * /opt/vigie/app/deploy/sauvegarde.sh >> /opt/vigie/app/journaux/cron.log 2>&1 || /opt/vigie/app/deploy/alerte_systemd.sh cron-sauvegarde

@@ -18,8 +18,12 @@ CREATE TABLE IF NOT EXISTS etapes (
     debut     TEXT,
     fin       TEXT,
     duree_s   REAL,
-    statut    TEXT,               -- succes | echec | ignoree
+    statut    TEXT,               -- succes | echec | absente (module pas encore livré)
     erreur    TEXT,
+    resume    TEXT,               -- JSON renvoyé par l'étape (ses propres chiffres)
+    fichiers  INTEGER,            -- fichiers créés ou modifiés dans donnees/ pendant l'étape
+    octets    INTEGER,            -- taille de ces fichiers
+    requetes  INTEGER,            -- requêtes HTTP envoyées pendant l'étape
     UNIQUE (execution, etape)
 );
 
@@ -35,7 +39,8 @@ CREATE TABLE IF NOT EXISTS requetes (
     date      TEXT NOT NULL,
     methode   TEXT NOT NULL DEFAULT 'GET',
     erreur    TEXT,
-    execution INTEGER
+    execution INTEGER,
+    etape     TEXT                -- étape de la Vigie qui a envoyé la requête
 );
 CREATE INDEX IF NOT EXISTS idx_requetes_source ON requetes(source, statut);
 
@@ -51,13 +56,24 @@ CREATE TABLE IF NOT EXISTS controles (
 
 -- ------------------------------------------------------------------ M2 : Scrapy (Evra)
 CREATE TABLE IF NOT EXISTS partenaires (
-    id            TEXT PRIMARY KEY,
+    id            TEXT PRIMARY KEY,   -- data-id de la page partenaire (ou fin de l'adresse)
     nom           TEXT,
     ville         TEXT,
     url           TEXT,
     description   TEXT,
+    adresse       TEXT,
+    depuis        TEXT,
+    nb_annonces   INTEGER,
     date_collecte TEXT,
     jour          TEXT
+);
+
+CREATE TABLE IF NOT EXISTS photos_partenaires (
+    partenaire TEXT NOT NULL,         -- partenaires.id
+    url        TEXT NOT NULL,
+    largeur    INTEGER,
+    jour       TEXT,
+    UNIQUE (partenaire, url)
 );
 
 CREATE TABLE IF NOT EXISTS annonces (

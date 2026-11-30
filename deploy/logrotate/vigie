@@ -1,0 +1,13 @@
+# Rotation des journaux de la Vigie : installé dans /etc/logrotate.d/vigie
+/opt/vigie/app/journaux/*.log {
+    daily
+    rotate 30
+    compress
+    delaycompress
+    missingok
+    notifempty
+    # Recréé avec les bons droits ; la Vigie rouvre son journal à chaque exécution.
+    create 0640 vigie vigie
+    su vigie vigie
+    dateext
+}

@@ -1,0 +1,53 @@
+# Vigie Wouri Marketplace : une exécution complète (déclenchée par vigie.timer).
+# Installation : deploy/install_wsl.sh — Vérification du durcissement : systemd-analyze security vigie
+
+[Unit]
+Description=Vigie Wouri Marketplace (collecte, captures, images, lecture, rapport)
+Documentation=file:///opt/vigie/app/docs/modules/asi_exploitation.md
+Wants=network-online.target
+After=network-online.target wouri-site.service
+# Alerte si le service échoue : code 1 (échec de la collecte), plantage, délai dépassé.
+OnFailure=vigie-alerte@%n.service
+
+[Service]
+Type=oneshot
+User=vigie
+Group=vigie
+WorkingDirectory=/opt/vigie/app
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/vigie/ms-playwright
+Environment=PYTHONUNBUFFERED=1
+# Chromium écrit dans $HOME : dossier d'état dédié, créé par systemd avec les bons droits.
+StateDirectory=vigie
+Environment=HOME=/var/lib/vigie
+ExecStart=/opt/vigie/venv/bin/python -m vigie
+TimeoutStartSec=2h
+Nice=10
+
+# --- Durcissement ---------------------------------------------------------------------
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/vigie/app/donnees /opt/vigie/app/journaux
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+MemoryMax=2G
+TasksMax=512
+# Volontairement NON activés (incompatibles avec Chromium piloté par Playwright) :
+#   MemoryDenyWriteExecute=yes  -> casse le compilateur JIT JavaScript de Chromium
+#   RestrictNamespaces=yes      -> casse le bac à sable de Chromium
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

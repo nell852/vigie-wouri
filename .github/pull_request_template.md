@@ -1,6 +1,6 @@
 ## Ce que fait cette PR
 
-Closes #
+Closes #__    <!-- ⚠️ remplace __ par le NUMÉRO de ton issue (ex. Closes #13), sinon elle ne se ferme pas -->
 
 ## Vérifications
 - [ ] `pytest` passe en local

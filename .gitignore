@@ -13,6 +13,10 @@ donnees/images/
 donnees/commons/
 donnees/captures/
 donnees/cache/
+donnees/mesures/
+donnees/miniatures/
+donnees/rapports/
+donnees/.vigie.lock
 journaux/
 rapports/
 !donnees/reference.csv

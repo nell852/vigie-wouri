@@ -1,0 +1,15 @@
+# Alerte déclenchée par OnFailure= de vigie.service et de vigie-sauvegarde.service. %i = unité en échec.
+
+[Unit]
+Description=Alerte Vigie : échec de %i
+
+[Service]
+Type=oneshot
+User=vigie
+Group=vigie
+ExecStart=/opt/vigie/app/deploy/alerte_systemd.sh %i
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/vigie/app/journaux
+ProtectHome=yes
+PrivateTmp=yes
