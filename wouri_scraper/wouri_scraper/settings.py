@@ -30,7 +30,8 @@ GROUPE = os.getenv("WOURI_GROUPE", "G00")
 BASE_URL = os.getenv("WOURI_BASE_URL", "http://127.0.0.1:8000")
 CONTACT_EMAIL = os.getenv("VIGIE_COURRIEL") or os.getenv("CONTACT_EMAIL", "")
 
-_db = Path(os.getenv("DB_PATH", "donnees/vigie.db"))
+# Base de la Vigie : même dossier que l'orchestrateur (VIGIE_DOSSIER_DONNEES, ex. --base-vide ou WSL)
+_db = Path(os.getenv("DB_PATH") or Path(os.getenv("VIGIE_DOSSIER_DONNEES") or "donnees") / "vigie.db")
 DB_PATH = str(_db if _db.is_absolute() else RACINE / _db)
 
 
@@ -71,7 +72,8 @@ RETRY_HTTP_CODES = [500, 502, 504, 408]
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 DOWNLOADER_MIDDLEWARES = {
     "wouri_scraper.middlewares.RetryAfterMiddleware": 540,
-    #"wouri_scraper.middlewares.WouriScraperDownloaderMiddleware": 543,
+    # 950 = juste avant l'envoi : chaque requête réellement envoyée est écrite dans la table requetes
+    "wouri_scraper.entrepot.JournalRequetesMiddleware": 950,
 }
 
 # Enable or disable extensions
