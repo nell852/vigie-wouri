@@ -76,3 +76,8 @@ def enregistrer_statistiques(donnees: dict) -> int:
         })
 
     return db.enregistrer_plusieurs("stats_partenaire", lignes)
+def executer(ctx):
+    client = ctx.client()
+    se_connecter(client, ctx.config.groupe, ctx.config.mot_de_passe)
+    n = enregistrer_statistiques(recuperer_statistiques(client))
+    return {"statistiques": n}
