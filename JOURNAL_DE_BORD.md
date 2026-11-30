@@ -2,7 +2,7 @@
 
 Assemblé par `python outils/journal.py` à partir des fichiers `journal/<prenom>.md`, écrits et commités par chaque membre.
 
-Entrées : Nell 24, Evra 12, Sammy 3, Mylène 0.
+Entrées : Nell 25, Evra 12, Sammy 4, Mylène 1.
 
 | Date et heure | Membre | Ce qui a été fait | PR |
 |---|---|---|---|
@@ -39,9 +39,12 @@ Entrées : Nell 24, Evra 12, Sammy 3, Mylène 0.
 | 30/11 11:48 | Nell | Volet cyber repris : robot du 14 novembre, liste des photos avec GPS, nettoyage des métadonnées, 7 tests | #22, #23 |
 | 30/11 11:58 | Nell | Commons repris : API avec continuation, licences, crédits, 36 miniatures, 304 au 2e passage, 16 cas de test | #21 |
 | 30/11 12:58 | Nell | Partie optionnelle, ma part : photos pièges (4 trouvées), règle de décision, comparaison modèle / OCR ; sauvegarde et exécution complète vérifiées sous WSL | #12 |
+| 30/11 13:00 | Mylène | Collecte Wikimedia Commons (Douala, Yaoundé, Bafoussam, 30 miniatures, crédits) + tests | #D3 |
 | 30/11 13:23 | Nell | Étape vision : appel local d'Ollama, réponse imposée par schéma et validée par Pydantic, raisonnement coupé ; mesure lancée sur les 50 annonces de référence | #12 |
 | 30/11 13:45 | Sammy | Extraction du prix affiché et du prix du bandeau depuis le texte OCR ; ajout des tests associés (120 tests réussis, 1 ignoré) | En attente |
 | 30/11 13:55 | Nell | resultats.md complété (M2, M3, vision, WSL), commande outils/montrer.py, export JSON facultatif | #6 |
 | 30/11 14:18 | Nell | Test du rythme de Scrapy rendu moins sensible à la charge de la CI (échec une fois sur 25) | #63 |
 | 30/11 14:43 | Nell | Mission 5 : étape lecture (OCR, statuts, photos en double, 160 jetons visuels sur 160), 15 tests ; fiches M2, M5 et vision | #15, #12 |
 | 30/11 15:30 | Nell | Photos des partenaires téléchargées ; M1 : pas de rafale après une mise en veille (défaut trouvé en répétition) ; assemblage des livrables et versions PDF (outils/livrables.py) | #6 |
+| 30/11 15:31 | Sammy | Mise en place de l'évaluation C5 : matrice de confusion, précision, rappel et couverture ; ajout de 6 tests unitaires | En attente |
+| 30/11 17:10 | Nell | Volet IA : quatre prétraitements comparés, recadrage du bandeau retenu (50 prix justes sur 50, 3 fraudes de plus trouvées) ; branche de Mylène intégrée (conflit résolu, licence CC0 1.0) | #16 |

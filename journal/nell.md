@@ -26,3 +26,4 @@
 | 30/11 14:18 | Test du rythme de Scrapy rendu moins sensible à la charge de la CI (échec une fois sur 25) | #63 |
 | 30/11 14:43 | Mission 5 : étape lecture (OCR, statuts, photos en double, 160 jetons visuels sur 160), 15 tests ; fiches M2, M5 et vision | #15, #12 |
 | 30/11 15:30 | Photos des partenaires téléchargées ; M1 : pas de rafale après une mise en veille (défaut trouvé en répétition) ; assemblage des livrables et versions PDF (outils/livrables.py) | #6 |
+| 30/11 17:10 | Volet IA : quatre prétraitements comparés, recadrage du bandeau retenu (50 prix justes sur 50, 3 fraudes de plus trouvées) ; branche de Mylène intégrée (conflit résolu, licence CC0 1.0) | #16 |

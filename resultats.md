@@ -88,15 +88,15 @@ Commande : `python -m vigie --etape commons`. Tests : `pytest tests/test_m4_comm
 |---|---:|
 | Captures lues par Tesseract 5.4.0 | 160 sur 160, 0 illisible |
 | Durée de l'étape | 24 s (0,37 s d'OCR par capture, 4 en parallèle) |
-| **Prix correctement lus sur l'échantillon de référence** | **49 sur 50 (98,0 %)** |
-| Annonces conformes / suspectes | 138 / 22 |
-| Suspectes pour un écart de prix | 6 : a0003, a0016, a0047, a0051, a0082, a0151 |
+| **Prix correctement lus sur l'échantillon de référence** | **50 sur 50 (100 %)**, 49 sans prétraitement |
+| Annonces conformes / suspectes | 135 / 25 |
+| Suspectes pour un écart de prix | 9 : a0003, a0016, a0031, a0047, a0051, a0082, a0086, a0104, a0151 |
 | Suspectes pour une photo réutilisée | 16, soit 8 paires de photos |
 | Jetons visuels lus | 160 sur 160 |
 
 Échantillon : `donnees/reference.csv`, 50 annonces relevées à la main par Nell, dont 9 suspectes (4 pour un écart de prix, 5 pour la photo). Composition et limites dans `docs/reference_repartition.md`.
 
-**L'erreur de lecture.** Sur a0082, le bandeau affiche 19 000 et Tesseract lit 49 000. L'annonce est signalée à juste titre (prix saisi 19 500), mais l'écart enregistré est faux.
+**Ce que change le prétraitement.** Sans lui, Tesseract lit 49 000 au lieu de 19 000 sur a0082 et ne voit pas le bandeau de trois annonces (voir le volet IA).
 
 **Seuil des photos : distance pHash ≤ 8.** Les 8 paires trouvées ont été vérifiées à l'œil : même photo, recadrée ou retouchée. Les paires suivantes, à distance 10, montrent deux livres différents. Les deux annonces d'une paire sont signalées : rien ne dit laquelle a copié l'autre.
 
@@ -110,14 +110,38 @@ Commande : `python -m vigie --etape lecture`. Tests : `pytest tests/test_lecture
 |---|---|
 | Une seule commande | `python -m vigie` : 11 étapes enchaînées (`python -m vigie --liste`) |
 | Étape en échec journalisée, sans arrêter les suivantes | testé (`test_etape_en_echec_n_interrompt_pas_les_suivantes`) ; statut `partiel`, alerte si la collecte échoue |
-| Tests sans le site | **144 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
+| Tests sans le site | **163 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
 | 2e exécution le même jour sans doublon | exécutions n° 1 et n° 2 : 160 annonces, 975 photos, 325 images, 623 jetons dans les deux cas ; testé (`test_seconde_execution_meme_jour_sans_doublon`) |
 | Rapport à chaque exécution | `donnees/rapports/rapport-dernier.html` + miniatures (nombres, annonces signalées avec capture, doublons, photos GPS, crédits Commons, erreurs) |
 | Répétition de la soutenance | `python outils/repetition.py --groupe G42 --secret … --sauf vision` (nouveau code, nouveau secret, base vide) |
 
-## Volet IA (Sammy)
+## Volet IA : qualité de la lecture des prix (Sammy et Nell)
 
-*(à compléter par Sammy : 3 prétraitements, taux de prix bien lus, matrice de confusion, précision, rappel)*
+### Prétraitements avant l'OCR (Nell)
+
+| Prétraitement (50 annonces de référence) | Prix justes | Taux | Temps moyen | Erreurs |
+|---|---:|---:|---:|---|
+| aucun (témoin) | 49 | 98,0 % | 0,19 s | a0082 : 49 000 au lieu de 19 000 |
+| agrandissement × 2 | 48 | 96,0 % | 0,33 s | a0016, a0082 |
+| binarisation (seuil d'Otsu) | 47 | 94,0 % | 0,14 s | a0047, a0082, a0151 |
+| **recadrage du bandeau** (repéré par sa couleur, redressé, binarisé) | **50** | **100,0 %** | 0,17 s | aucune |
+
+La Vigie utilise le **recadrage du bandeau** (`MEILLEUR`, `vigie/lecture/pretraitements.py`).
+
+**Il trouve 3 fraudes de plus.** Sur les 160 annonces, sans prétraitement, l'OCR ne voyait pas le bandeau de a0031, a0086 et a0104 et lisait le prix de la fiche : il les déclarait conformes. Vérifié à l'œil. Ces trois annonces ne sont pas dans l'échantillon : un bon taux sur 50 annonces ne garantit pas qu'on n'en rate aucune.
+**Limite.** Le seuil de binarisation du bandeau (130, stable de 125 à 155) a été réglé sur les mêmes annonces que celles qui mesurent le taux, augmentées de 5 bandeaux vérifiés à l'œil : 100 % est donc optimiste.
+Commande : `python -m vigie.lecture.pretraitements`. Tests : `pytest tests/test_lecture_pretraitements.py`.
+
+### Détection des annonces suspectes (Sammy)
+
+| Réalité / Vigie | Suspecte | Conforme |
+|---|---:|---:|
+| **Suspecte** | 9 (VP) | 0 (FN) |
+| **Conforme** | 1 (FP) | 40 (VN) |
+
+Précision **90,0 %**, rappel **100,0 %**, couverture 100 % (50 annonces évaluées sur 50, 0 illisible).
+Le faux positif est a0105 : sa photo est réutilisée par a0070. Au sens de l'énoncé, elle doit être signalée ; le relevé à l'œil, qui regarde une annonce à la fois, ne pouvait pas le voir. La référence n'a pas été modifiée après coup.
+Commande : `python -m vigie.lecture.evaluation`. Tests : `pytest tests/test_lecture_evaluation.py`.
 
 ## Volet cybersécurité (Nell, tâches reprises)
 
@@ -214,9 +238,9 @@ Commande : `python -m vigie.exploitation.mesures --comparer 1 2`.
 | Méthode (50 annonces de référence) | Annonces traitées | Prix justes | Taux | Temps moyen par capture |
 |---|---:|---:|---:|---:|
 | qwen3-vl:2b | 50/50, 50 réponses valides | 46 | 92,0 % | 36,3 s |
-| OCR Tesseract (sans prétraitement) | 50/50 | 49 | 98,0 % | 0,4 s |
+| OCR Tesseract (recadrage du bandeau) | 50/50 | 50 | 100,0 % | 0,4 s |
 
-**Lecture du résultat.** Les 4 erreurs sont exactement les 4 annonces dont le bandeau diffère du prix de la fiche (a0016, a0047, a0082, a0151) : le modèle y donne le prix de la fiche, alors qu'il signale bien la présence du bandeau. Sur les annonces à écart de prix, il lit donc **0 prix sur 4**, contre 3 sur 4 pour l'OCR, qui signale en outre les 4 annonces. Le taux de 92 % ne dit rien de sa capacité à détecter une fraude.
+**Lecture du résultat.** Les 4 erreurs sont exactement les 4 annonces dont le bandeau diffère du prix de la fiche (a0016, a0047, a0082, a0151) : le modèle y donne le prix de la fiche, alors qu'il signale bien la présence du bandeau. Sur les annonces à écart de prix, il lit donc **0 prix sur 4**, contre 4 sur 4 pour l'OCR. Le taux de 92 % ne dit rien de sa capacité à détecter une fraude.
 
 **Raisonnement désactivé.** Le paramètre `think: false` n'est pas respecté par ce modèle : il raisonne et n'atteint pas la réponse. Un raisonnement vide est donc prérempli (`RAISONNEMENT_VIDE`, `vigie/vision/client.py`).
 Commandes : `VISION_ANNONCES=reference` puis `python -m vigie --etape vision` ; `python -m vigie.vision.evaluation`.

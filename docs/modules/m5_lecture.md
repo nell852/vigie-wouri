@@ -39,4 +39,12 @@ Un caractère ambigu donne « pas de jeton », jamais un jeton inventé.
 - Pourquoi l'OCR et pas le HTML ? Le prix du bandeau est **dans l'image** : il n'existe pas dans le HTML.
 - Une capture absente ou abîmée est inscrite dans `rejets` et n'arrête pas l'étape.
 - Deux exécutions le même jour : `verifications` est mise à jour (clé annonce + jour), `doublons` est recalculée.
-- Limite : sur le bandeau de a0082, Tesseract lit 49 000 au lieu de 19 000. L'annonce est bien signalée, mais le prix lu est faux. C'est l'objet des prétraitements du volet IA.
+- Pourquoi un prétraitement ? Sans lui, Tesseract lit 49 000 au lieu de 19 000 sur a0082 et rate le bandeau de a0031, a0086 et a0104.
+
+## Volet IA : les prétraitements (`pretraitements.py`, code de Nell) et la matrice (`evaluation.py`, code de Sammy)
+
+- **agrandissement** (× 2), **binarisation** (noir et blanc, seuil d'Otsu), **recadrage_bandeau**, et **aucun** comme témoin.
+- `recadrage_bandeau` : le bandeau est repéré par sa couleur jaune, redressé de 3 degrés, passé en noir et blanc, puis posé au-dessus de la fiche. Sans bandeau, la capture est lue telle quelle.
+- Résultats : 49, 48, 47 et **50 sur 50** pour le recadrage, que la Vigie utilise.
+- Modifications simples : `SEUIL_SOMBRE`, `FACTEUR`, `INCLINAISON`, `MEILLEUR`.
+- Matrice de confusion : 9 vrais positifs, 1 faux positif (a0105), 0 faux négatif, 40 vrais négatifs. Précision 90 %, rappel 100 %.
