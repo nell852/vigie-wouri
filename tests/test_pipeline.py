@@ -1,58 +1,50 @@
-import sqlite3
+import pytest
+from scrapy.exceptions import DropItem
 
-from wouri_scraper.pipelines import SQLitePipeline
+from wouri_scraper.pipelines import SQLitePipeline, ValidationPipeline
+from vigie.base.db import Base
 
-ITEM = {"_type": "annonce", "id_annonce": "a0001", "titre": "T", "isbn": "9782070612758",
+ITEM = {"_type": "annonce", "id_annonce": "A0001", "titre": "T", "isbn": "9782070612758",
         "partenaire": "P", "prix": 15500.0, "etat": "neuf", "description": "",
         "url": "http://x/annonce/t-a0001",
         "photos": [{"url": "http://x/i-400.jpg", "largeur": 400}]}
-PHOTOS_API = {"_type": "photos", "id_annonce": "a0001",
+PHOTOS_API = {"_type": "photos", "id_annonce": "A0001",
               "photos": [{"url": "http://x/j-400.jpg", "largeur": 400},
                          {"url": "http://x/j-800.jpg", "largeur": 800}]}
-CONTROLE = {"_type": "controle", "chemin": "/annonces/", "jeton": "abc",
-            "jour": "2026-11-30", "source": "html"}
-CONTROLE_P2 = {**CONTROLE, "chemin": "/annonces/?page=2", "jeton": "def"}
-CONTROLE_API = {**CONTROLE, "chemin": "/api/annonces/A0001/photos", "jeton": "ghi",
-                "source": "api"}
+CTRL = {"_type": "controle", "chemin": "/annonces/", "jeton": "abc",
+        "jour": "2026-11-30", "source": "html"}
+CTRL_P2 = {**CTRL, "chemin": "/annonces/?page=2", "jeton": "def"}
+CTRL_API = {**CTRL, "chemin": "/api/annonces/A0001/photos", "jeton": "ghi", "source": "json"}
 PARTENAIRE = {"_type": "partenaire", "url": "http://x/partenaire/p1", "nom": "P",
-              "id_partenaire": "P01", "adresse": "Akwa, Douala", "ville": "Douala",
-              "depuis": "2026-09-12", "nb_annonces": 23, "description": "d",
+              "id_partenaire": "P01", "ville": "Douala", "description": "d",
               "photos": [{"url": "http://x/v-400.jpg", "largeur": 400}]}
 
 
-def compter(chemin, table):
-    db = sqlite3.connect(chemin)
-    n = db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-    db.close()
-    return n
+def compter(base, table):
+    return base.lire(f"SELECT COUNT(*) FROM {table}")[0][0]
 
 
-def test_pas_de_doublons(tmp_path):
-    chemin = str(tmp_path / "t.db")
-    for _ in range(2):                      # deux exécutions le même jour
-        p = SQLitePipeline(chemin)
-        for it in (ITEM, PHOTOS_API, CONTROLE, CONTROLE_P2, CONTROLE_API, PARTENAIRE):
-            p.process_item(dict(it))
-        p.fermer()
-    assert compter(chemin, "annonces") == 1
-    assert compter(chemin, "photos") == 3           # 1 de la fiche + 2 de l'API
-    assert compter(chemin, "controles") == 3        # page 1, page 2, API
-    assert compter(chemin, "partenaires") == 1
-    assert compter(chemin, "photos_partenaires") == 1
+def test_pas_de_doublons_et_schema_commun(tmp_path):
+    base = Base(tmp_path / "t.db")
+    pv, ps = ValidationPipeline(base), SQLitePipeline(base)
+    for _ in range(2):                                   # deux exécutions le même jour
+        for it in (ITEM, PHOTOS_API, CTRL, CTRL_P2, CTRL_API, PARTENAIRE):
+            ps.process_item(pv.process_item(dict(it)))
+    assert compter(base, "annonces") == 1
+    assert compter(base, "photos") == 3                  # 1 fiche + 2 API
+    assert compter(base, "controles") == 3
+    assert compter(base, "partenaires") == 1
+    ligne = base.lire("SELECT id, prix FROM annonces")[0]
+    assert ligne["id"] == "A0001" and ligne["prix"] == 15500
+    sources = {r["source"] for r in base.lire("SELECT source FROM photos")}
+    assert sources == {"scrapy", "api"}
+    base.fermer()
 
 
-def test_migration_ancienne_table(tmp_path):
-    chemin = str(tmp_path / "t.db")
-    db = sqlite3.connect(chemin)
-    db.execute("CREATE TABLE partenaires(url TEXT PRIMARY KEY, nom TEXT)")
-    db.execute("INSERT INTO partenaires VALUES('http://x/p/a','A')")
-    db.commit()
-    db.close()
-    p = SQLitePipeline(chemin)
-    p.fermer()
-    db = sqlite3.connect(chemin)
-    cols = {r[1] for r in db.execute("PRAGMA table_info(partenaires)")}
-    nb = db.execute("SELECT COUNT(*) FROM partenaires").fetchone()[0]
-    db.close()
-    assert {"id_partenaire", "ville", "nb_annonces"} <= cols
-    assert nb == 1                                  # l'ancienne ligne est conservée
+def test_rejet_enregistre(tmp_path):
+    base = Base(tmp_path / "t.db")
+    pv = ValidationPipeline(base)
+    with pytest.raises(DropItem):
+        pv.process_item({**ITEM, "isbn": "123"})
+    assert compter(base, "rejets") == 1
+    base.fermer()
