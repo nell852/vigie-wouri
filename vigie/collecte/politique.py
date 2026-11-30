@@ -49,6 +49,7 @@ class Politique:
         self._verrou_robots = threading.Lock()
         self._prochain: dict[str, float] = defaultdict(float)   # instant du prochain envoi autorisé
         self._pause: dict[str, float] = defaultdict(float)      # fin de la pause imposée par un 429/503
+        self._dernier: dict[str, float] = defaultdict(lambda: float("-inf"))   # instant du dernier envoi réel
         self.delais = {"wouri": regles.DELAI_WOURI_PAR_DEFAUT, **regles.DELAIS_MIN}
         self._robots: RobotFileParser | None = None
         self.compteurs: Counter = Counter()    # requetes, refus_robots, reessais, 304...
@@ -100,6 +101,7 @@ class Politique:
         self.delais["wouri"] = delai if delai is not None else regles.DELAI_WOURI_PAR_DEFAUT
         self._robots = rp
         with self._verrou:                      # le robots.txt compte comme une requête : on espace la suivante
+            self._dernier["wouri"] = self.horloge()
             self._prochain["wouri"] = max(self._prochain["wouri"], self.horloge() + self.delais["wouri"])
         log.info("robots.txt lu : délai entre requêtes Wouri = %.2f s%s", self.delais["wouri"],
                  "" if delai is not None else " (pas de Crawl-delay, délai par défaut)")
@@ -128,22 +130,30 @@ class Politique:
             self._prochain[source] = creneau + self.delais.get(source, 0.0)
             return creneau - maintenant
 
-    def en_pause(self, source: str) -> bool:
+    def feu_vert(self, source: str) -> float:
+        """Dernière vérification, juste avant l'envoi : 0 = partir maintenant, sinon attente restante (s).
+
+        Le créneau réservé ne suffit pas : un 429/503 a pu arriver entre-temps, ou l'ordinateur se mettre en veille
+        (au réveil, tous les créneaux sont dépassés et les requêtes partiraient d'un coup)."""
         with self._verrou:
-            return self.horloge() < self._pause[source]
+            maintenant = self.horloge()
+            attente = max(self._pause[source], self._dernier[source] + self.delais.get(source, 0.0)) - maintenant
+            if attente > 0:
+                return attente
+            self._dernier[source] = maintenant
+            return 0.0
 
     def attendre(self, source: str) -> None:
-        """Attend son créneau. Si un 429/503 est arrivé entre-temps, reprend un créneau après la pause :
-        sans cela, une requête déjà planifiée partirait pendant la pause demandée par le serveur."""
+        """Attend son créneau, puis le feu vert."""
         time.sleep(self.reserver(source))
-        while self.en_pause(source):
-            time.sleep(self.reserver(source))
+        while (reste := self.feu_vert(source)) > 0:
+            time.sleep(reste)
 
     async def attendre_async(self, source: str) -> None:
         """Même règle que attendre(), sans bloquer la boucle asyncio."""
         await asyncio.sleep(self.reserver(source))
-        while self.en_pause(source):
-            await asyncio.sleep(self.reserver(source))
+        while (reste := self.feu_vert(source)) > 0:
+            await asyncio.sleep(reste)
 
     def penaliser(self, source: str, secondes: float) -> None:
         """Après un 429/503 : aucune requête de cette source avant `secondes`."""

@@ -24,6 +24,8 @@ BASE=/opt/vigie
 APP=$BASE/app
 # Le port 8000 de WSL est souvent pris (conteneur Docker Desktop) : 8100 par défaut.
 PORT_SITE="${PORT_SITE:-8100}"
+# Réinstallation : arrêter nos propres services avant de vérifier que le port est libre.
+systemctl stop wouri-site.service vigie.service 2>/dev/null || true
 if ss -ltn | grep -q ":$PORT_SITE "; then
     echo "Le port $PORT_SITE est déjà utilisé dans WSL : relancer avec PORT_SITE=<autre port>"; exit 1
 fi
@@ -43,7 +45,7 @@ id wouri &>/dev/null || useradd --system --home-dir /opt/wouri-site --shell /usr
 echo "== 3. Copie de l'application (sans données)"
 mkdir -p "$APP"
 tar -C "$SRC" --exclude=.git --exclude=donnees/vigie.db\* --exclude=donnees/images --exclude=donnees/captures \
-    --exclude=donnees/commons --exclude=donnees/mesures --exclude=donnees/rapports --exclude=journaux \
+    --exclude=donnees/commons --exclude=donnees/mesures --exclude=donnees/rapports --exclude=donnees/securite --exclude=donnees/cache --exclude=journaux \
     --exclude=__pycache__ --exclude=.pytest_cache --exclude=.venv --exclude=repetitions -cf - . | tar -C "$APP" -xf -
 mkdir -p "$APP/donnees" "$APP/journaux"
 chmod +x "$APP"/deploy/*.sh

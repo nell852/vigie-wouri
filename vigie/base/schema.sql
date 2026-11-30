@@ -131,8 +131,8 @@ CREATE TABLE IF NOT EXISTS stats_partenaire (
 -- ------------------------------------------------------------------ M4 : images (Mylène)
 CREATE TABLE IF NOT EXISTS images (
     url       TEXT PRIMARY KEY,
-    annonce   TEXT,               -- NULL pour Commons
-    origine   TEXT,               -- wouri | commons
+    annonce   TEXT,               -- NULL pour Commons et les partenaires
+    origine   TEXT,               -- wouri | partenaire | commons
     chemin    TEXT,               -- fichier local
     type_mime TEXT,
     octets    INTEGER,

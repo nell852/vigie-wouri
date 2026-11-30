@@ -40,7 +40,7 @@ def collecter(ctx) -> dict:
         "partenaires": compte("SELECT COUNT(*) FROM partenaires WHERE jour = ?", (jour,)),
         "photos": compte("SELECT COUNT(*) FROM photos"),
         "images": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND origine = 'wouri'", (jour,)),
-        "images_304": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND statut = 304", (jour,)),
+        "images_304": compte("SELECT COUNT(*) FROM images WHERE jour = ? AND statut = 304 AND origine = 'wouri'", (jour,)),
         "captures": compte("SELECT COUNT(*) FROM captures WHERE jour = ?", (jour,)),
         "verifications": compte("SELECT COUNT(*) FROM verifications WHERE jour = ?", (jour,)),
         "commons": compte("SELECT COUNT(*) FROM commons WHERE retenue = 1"),
@@ -87,21 +87,28 @@ def _vide(texte: str) -> str:
     return f'<p class="vide">{e(texte)}</p>'
 
 
+def _motif(s: dict, en_double: set) -> str:
+    """Pourquoi l'annonce est suspecte : écart de prix, photo réutilisée, ou les deux."""
+    motifs = (["prix différent"] if s["ecart"] else []) + (["photo réutilisée"] if s["annonce"] in en_double else [])
+    return e(" et ".join(motifs) or "voir la capture")
+
+
 def generer(ctx, d: dict) -> str:
     dm = ctx.dossier / "rapports" / "miniatures"
     c = d["chiffres"]
     cartes = "".join(f'<div class="chiffre"><b>{e(v)}</b><span>{e(t)}</span></div>' for v, t in [
         (c["annonces"], "annonces collectées"), (c["images"], f"images ({c['images_304']} inchangées, 304)"),
-        (c["captures"], "captures"), (len(d["signalees"]) + len(d["doublons"]), "signalements"),
+        (c["captures"], "captures"), (len(d["signalees"]), "annonces suspectes"),
         (len(d["gps"]), "photos avec GPS"), (c["commons"], "images Commons retenues")])
 
+    en_double = {x[k] for x in d["doublons"] for k in ("annonce_a", "annonce_b")}
     lignes_sig = "".join(f"""<tr><td>{_img(ctx, s['capture'], dm, 'capture ' + s['annonce'])}</td>
         <td><b>{e(s['annonce'])}</b><br>{e(s['titre'])}<br><span class="doux">{e(s['partenaire'])}</span></td>
         <td class="n">{fcfa(s['prix_saisi'])}</td><td class="n">{fcfa(s['prix_lu'])}</td>
-        <td class="n alerte">{e(s['ecart'])}</td></tr>""" for s in d["signalees"])
+        <td class="n alerte">{e(s['ecart'])}</td><td>{_motif(s, en_double)}</td></tr>""" for s in d["signalees"])
     sig = (f"""<table><thead><tr><th>Capture</th><th>Annonce</th><th>Prix saisi</th><th>Prix lu</th>
-        <th>Écart</th></tr></thead><tbody>{lignes_sig}</tbody></table>""" if d["signalees"]
-           else _vide("Aucune annonce signalée pour écart de prix (ou lecture des captures pas encore faite)."))
+        <th>Écart</th><th>Motif</th></tr></thead><tbody>{lignes_sig}</tbody></table>""" if d["signalees"]
+           else _vide("Aucune annonce signalée (ou lecture des captures pas encore faite)."))
     lignes_dbl = "".join(f"""<tr><td>{_img(ctx, x['chemin_a'], dm, x['annonce_a'])}</td>
         <td>{_img(ctx, x['chemin_b'], dm, x['annonce_b'])}</td><td>{e(x['annonce_a'])} / {e(x['annonce_b'])}</td>
         <td class="n">{e(x['distance'])}</td></tr>""" for x in d["doublons"])
@@ -153,7 +160,7 @@ th, td {{ padding:8px 10px; border-bottom:1px solid var(--trait); text-align:lef
 th {{ color:var(--doux); font-size:13px; }} td.n {{ text-align:right; white-space:nowrap; }}
 td img, figure img {{ width:160px; border-radius:6px; border:1px solid var(--trait); }}
 .galerie {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }}
-figure {{ margin:0; background:var(--carte); border:1px solid var(--trait); border-radius:8px; padding:8px; font-size:13px; }}
+figure {{ overflow-wrap:anywhere; margin:0; background:var(--carte); border:1px solid var(--trait); border-radius:8px; padding:8px; font-size:13px; }}
 a {{ color:var(--accent); }} .defile {{ overflow-x:auto; }}
 </style></head><body><main>
 <h1>Rapport de la Vigie : groupe {e(d['groupe'])}</h1>
@@ -161,7 +168,7 @@ a {{ color:var(--accent); }} .defile {{ overflow-x:auto; }}
 · {c['requetes']} requêtes HTTP · {c['jetons']} jetons de contrôle collectés</p>
 <section class="chiffres">{cartes}</section>
 
-<h2>Annonces signalées : prix affiché différent du prix saisi</h2><div class="defile">{sig}</div>
+<h2>Annonces suspectes : prix affiché différent du prix saisi, ou photo réutilisée</h2><div class="defile">{sig}</div>
 <h2>Annonces signalées : photo presque identique à celle d'une autre annonce</h2><div class="defile">{dbl}</div>
 <h2>Photos contenant une position GPS (à nettoyer avant republication)</h2><div class="defile">{gps}</div>
 <h2>Images libres de Wikimedia Commons retenues, avec mention de crédit</h2>{com}
