@@ -43,7 +43,7 @@ def test_liste():
 def test_fiche():
     r = reponse("fiche.html", "/annonce/le-chant-du-mont-cameroun-a0001")
     a = construire_annonce(r)
-    assert a["id_annonce"] == "A0001"
+    assert a["id_annonce"] == "a0001"
     assert a["titre"] == "Le chant du Mont Cameroun"
     assert a["isbn"] == "9782752472700"
     assert a["partenaire"] == "Librairie des Peuples"

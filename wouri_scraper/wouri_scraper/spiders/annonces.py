@@ -130,7 +130,7 @@ def construire_annonce(response) -> dict:
     nom_vendeur = vendeur.get("name") if isinstance(vendeur, dict) else vendeur
 
     slug = urlparse(response.url).path.rstrip("/").split("/")[-1]
-    id_annonce = slug.rsplit("-", 1)[-1].upper()          # 'a0001' -> 'A0001'
+    id_annonce = slug.rsplit("-", 1)[-1].lower()          # 'a0001' : minuscules, convention du groupe
 
     texte_prix = (response.css(".prix::text").get() or "").strip()
     texte_etat = (response.css(".etat::text, [data-etat]::attr(data-etat)").get() or "")
