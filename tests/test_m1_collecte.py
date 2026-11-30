@@ -242,3 +242,30 @@ def test_429_retarde_aussi_les_requetes_deja_en_attente(serveur, config_test, ba
     t_429 = serveur.instants("/limite")[0]
     suivantes = [t for t, _, _ in serveur.recues if t > t_429]
     assert len(suivantes) == 4 and min(suivantes) - t_429 >= 2.0 - 0.05
+
+
+def test_mise_en_veille_pas_de_rafale_au_reveil(config_test, monkeypatch):
+    """Au réveil, tous les créneaux réservés sont dépassés : les requêtes doivent quand même rester espacées."""
+    heure, vrai_sleep, gel = [0.0], asyncio.sleep, [True]
+
+    async def faux_sleep(secondes):
+        reveil = heure[0] + secondes
+        await vrai_sleep(0)
+        heure[0] = max(heure[0], 1000.0 if gel[0] else reveil)       # l'ordinateur se rendort jusqu'à t = 1000 s
+
+    monkeypatch.setattr("vigie.collecte.politique.asyncio.sleep", faux_sleep)
+    p = Politique(config_test(), horloge=lambda: heure[0])
+    p.delais["wouri"] = 1.0
+    envois = []
+
+    async def requete():
+        await p.attendre_async("wouri")
+        gel[0] = False
+        envois.append(heure[0])
+
+    async def rafale():
+        await asyncio.gather(*(requete() for _ in range(10)))
+
+    asyncio.run(rafale())
+    assert len(envois) == 10 and envois[0] >= 1000
+    assert min(b - a for a, b in zip(envois, envois[1:])) >= 1.0

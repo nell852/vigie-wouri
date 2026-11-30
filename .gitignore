@@ -38,3 +38,6 @@ Thumbs.db
 
 # Répétitions de la soutenance (outils/repetition.py)
 repetitions/
+
+# Livrables assemblés (outils/livrables.py) : images et base, non versionnés
+livrables/

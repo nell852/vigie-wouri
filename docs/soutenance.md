@@ -4,6 +4,11 @@ L'enseignant donne **un nouveau code de groupe** et **un nouveau secret**. Il fa
 
 Machine de soutenance : celle de Nell. Le site y tourne sur le port **8009**, car le port 8000 est occupé par un autre conteneur Docker. Exemple ci-dessous avec le code `G42` et le secret `s3cr3t` : remplacer par les vraies valeurs.
 
+## 0. Préparer la machine
+
+- **Brancher le PC et couper la mise en veille** (Paramètres, Système, Alimentation : « Jamais » pour l'écran et la veille) : en veille, la collecte s'arrête.
+- Fermer les programmes lourds ; garder Ollama ouvert seulement si la partie optionnelle est montrée.
+
 ## 1. Relancer le site avec le nouveau code et le nouveau secret (PowerShell)
 
 Dans le terminal où tourne le site : **Ctrl+C** pour l'arrêter. Puis, dans le dossier `wouri_marketplace` :
@@ -35,7 +40,7 @@ Elle sert au User-Agent (`VigieWouri/1.0 (+G42; …)`) et à l'identifiant de l'
 python -m vigie --base-vide
 ```
 
-- Durée : environ 12 min (collecte 6 min, téléchargements 5 min), plus les captures et l'OCR une fois livrés.
+- Durée : environ 26 min (collecte 5 min, captures 14 min, téléchargements 6 min, OCR 30 s), sans la vision.
 - Le **bilan** final affiche, pour chaque étape, le statut, la durée, les fichiers et les requêtes.
 - La partie optionnelle (vision, environ 45 min pour 160 captures) peut être sautée : `python -m vigie --base-vide --sauf vision`.
 - Si une étape échoue, les suivantes continuent quand même. On la relance seule après correction : `python -m vigie --etape <nom>`.

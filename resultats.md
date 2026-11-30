@@ -62,9 +62,10 @@ Commandes : `python -m vigie --etape captures`, `python -m vigie --etape espace_
 | Empreintes SHA-256 et pHash calculées | 325 |
 | Photos avec position GPS dans l'EXIF | **14** (5 modèles d'appareils) |
 | Jetons de contrôle trouvés dans l'EXIF (`ImageDescription`) | 325 |
+| Photos de ville des partenaires (ajoutées à l'exécution n° 12) | 18, avec leur jeton EXIF |
 | Durée | 324,6 s (Crawl-delay de 1 s) |
 
-Commande : `python -m vigie --etape telechargements`. Tests : `pytest tests/test_m4_images.py` (9 tests : EXIF, GPS, 304, refus d'un HTML déguisé en image, reprise après coupure, robots.txt, pHash).
+Commande : `python -m vigie --etape telechargements`. Tests : `pytest tests/test_m4_images.py` (10 tests : EXIF, GPS, 304, refus d'un HTML déguisé en image, reprise après coupure, robots.txt, pHash).
 
 ### Wikimedia Commons (Nell, tâche reprise)
 
@@ -109,7 +110,7 @@ Commande : `python -m vigie --etape lecture`. Tests : `pytest tests/test_lecture
 |---|---|
 | Une seule commande | `python -m vigie` : 11 étapes enchaînées (`python -m vigie --liste`) |
 | Étape en échec journalisée, sans arrêter les suivantes | testé (`test_etape_en_echec_n_interrompt_pas_les_suivantes`) ; statut `partiel`, alerte si la collecte échoue |
-| Tests sans le site | **142 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
+| Tests sans le site | **144 tests** sur pages et images enregistrées ou générées, serveur HTTP factice (`pytest`) |
 | 2e exécution le même jour sans doublon | exécutions n° 1 et n° 2 : 160 annonces, 975 photos, 325 images, 623 jetons dans les deux cas ; testé (`test_seconde_execution_meme_jour_sans_doublon`) |
 | Rapport à chaque exécution | `donnees/rapports/rapport-dernier.html` + miniatures (nombres, annonces signalées avec capture, doublons, photos GPS, crédits Commons, erreurs) |
 | Répétition de la soutenance | `python outils/repetition.py --groupe G42 --secret … --sauf vision` (nouveau code, nouveau secret, base vide) |
@@ -151,10 +152,10 @@ Commande : `python -m vigie --etape securite`. Tests : `pytest tests/test_cyber.
 | Étape | Durée | Fichiers produits | Taille | Requêtes |
 |---|---:|---:|---:|---:|
 | collecte | 358,1 s | 1 | 0 o | 296 |
-| espace_partenaire | 4,7 s | 0 | — | 5 |
+| espace_partenaire | 4,7 s | 0 | 0 o | 5 |
 | telechargements | 324,6 s | 326 | 23,5 Mo | 325 |
 | rapport | 0,2 s | 17 | 116,8 Ko | 0 |
-| purge | 0,1 s | 0 | — | 0 |
+| purge | 0,1 s | 0 | 0 o | 0 |
 | **Total** | **688,0 s** | | | **626** |
 
 Fichiers dans `donnees/` après l'exécution : 325 images (23,5 Mo), 17 fichiers de rapport (116,8 Ko), base SQLite 4,7 Mo.
@@ -168,7 +169,7 @@ Commande : `python -m vigie.exploitation.mesures --execution 1`.
 | Requêtes | 626 | 626 |
 | Octets reçus | 24,0 Mo | 498 Ko |
 | Réponses 304 | 0 | **325** |
-| Volume économisé (304) | — | **23,5 Mo (−98 %)** |
+| Volume économisé (304) | 0 | **23,5 Mo (−98 %)** |
 
 Commande : `python -m vigie.exploitation.mesures --comparer 1 2`.
 

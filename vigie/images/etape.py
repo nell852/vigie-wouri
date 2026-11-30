@@ -1,6 +1,6 @@
-"""Étape « telechargements » de la Vigie (M4, reprise par Nell) : photos des annonces.
+"""Étape « telechargements » de la Vigie (M4, reprise par Nell) : photos des annonces et des partenaires.
 
-Lit la table photos (remplie par la collecte Scrapy et les captures), garde la plus grande taille de
+Lit les tables photos et photos_partenaires (remplies par la collecte Scrapy et les captures), garde la plus grande taille de
 chaque photo, la télécharge (ou reçoit un 304 si elle n'a pas changé), puis enregistre :
 - images : chemin, type, taille, ETag, SHA-256, empreinte perceptuelle, dernier statut ;
 - exif : appareil, date, latitude, longitude, toutes les balises lues ;
@@ -42,6 +42,17 @@ def a_telecharger(base, toutes_tailles: bool = False) -> list[dict]:
     return list(choix.values())
 
 
+def photos_des_partenaires(base) -> list[dict]:
+    """Photos de ville des fiches partenaires : une ligne par photo (la plus grande taille).
+    Elles portent elles aussi un jeton de contrôle ; origine « partenaire » : jamais comparées aux annonces."""
+    choix: dict[str, dict] = {}
+    for r in base.lire("SELECT partenaire, url, largeur FROM photos_partenaires ORDER BY partenaire, url"):
+        cle = photo_de(r["url"])
+        if cle not in choix or (r["largeur"] or 0) > (choix[cle]["largeur"] or 0):
+            choix[cle] = {"annonce": None, "partenaire": r["partenaire"], "url": r["url"], "largeur": r["largeur"]}
+    return list(choix.values())
+
+
 def destination(dossier: Path, annonce: str, url: str) -> Path:
     nom = re.sub(r"[^\w.-]", "_", url.rstrip("/").rsplit("/", 1)[-1]) or "image"
     return dossier / "images" / re.sub(r"[^\w-]", "_", annonce or "sans-annonce") / nom
@@ -49,7 +60,8 @@ def destination(dossier: Path, annonce: str, url: str) -> Path:
 
 async def _traiter(ctx, client, photo: dict, bilan: dict) -> None:
     url = photo["url"] if "://" in photo["url"] else ctx.config.base_url + photo["url"]
-    cible = destination(ctx.dossier, photo["annonce"], url)
+    partenaire = photo.get("partenaire")
+    cible = destination(ctx.dossier, f"partenaire-{partenaire}" if partenaire else photo["annonce"], url)
     connue = ctx.base.lire("SELECT etag, octets, chemin FROM images WHERE url = ?", (url,))
     etag = connue[0]["etag"] if connue and cible.exists() else None
     try:
@@ -77,7 +89,7 @@ async def _traiter(ctx, client, photo: dict, bilan: dict) -> None:
 
     meta = lire_exif(cible)
     ctx.base.enregistrer("images", {
-        "url": url, "annonce": photo["annonce"], "origine": "wouri", "chemin": relatif, "type_mime": res.type_mime,
+        "url": url, "annonce": photo["annonce"], "origine": "partenaire" if partenaire else "wouri", "chemin": relatif, "type_mime": res.type_mime,
         "octets": res.octets, "etag": res.etag, "sha256": res.sha256, "phash": empreinte_perceptuelle(cible),
         "statut": 200, "date": maintenant(), "jour": ctx.jour})
     ctx.base.enregistrer("exif", {"url": url, "appareil": meta["appareil"], "date_prise": meta["date_prise"],
@@ -104,6 +116,7 @@ def executer(ctx) -> dict:
     photos = a_telecharger(ctx.base, ctx.options.get("toutes_tailles", False))
     if not photos:
         raise RuntimeError("table photos vide : lancer d'abord la collecte (étape collecte)")
-    log.info("%d photo(s) à traiter", len(photos))
-    bilan = asyncio.run(telecharger_tout(ctx, photos))
-    return {"photos": len(photos), **bilan}
+    partenaires = photos_des_partenaires(ctx.base)
+    log.info("%d photo(s) d'annonces et %d de partenaires à traiter", len(photos), len(partenaires))
+    bilan = asyncio.run(telecharger_tout(ctx, photos + partenaires))
+    return {"photos": len(photos), "photos_partenaires": len(partenaires), **bilan}
