@@ -24,6 +24,7 @@ MIGRATIONS = [
     ("requetes", "etape", "TEXT"),
     ("etapes", "resume", "TEXT"), ("etapes", "fichiers", "INTEGER"),
     ("etapes", "octets", "INTEGER"), ("etapes", "requetes", "INTEGER"),
+    ("partenaires", "adresse", "TEXT"), ("partenaires", "depuis", "TEXT"), ("partenaires", "nb_annonces", "INTEGER"),
 ]
 
 
