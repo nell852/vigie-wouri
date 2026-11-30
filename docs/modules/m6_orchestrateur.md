@@ -39,7 +39,7 @@ Chaque responsable crée **le module indiqué** et y écrit une fonction `execut
 | captures | `vigie/rendu/captures.py` | Sammy |
 | espace_partenaire | `vigie/rendu/espace_partenaire.py` | Sammy |
 | telechargements | `vigie/images/etape.py` | Nell (repris) |
-| commons | `vigie/commons/etape.py` | Mylène |
+| commons | `vigie/commons/etape.py` | Nell (repris) |
 | lecture | `vigie/lecture/etape.py` | Sammy |
 | securite | `vigie/securite/etape.py` | Nell (repris) |
 | vision | `vigie/vision/etape.py` | Evra |
