@@ -47,4 +47,4 @@ Entrées : Nell 25, Evra 12, Sammy 4, Mylène 1.
 | 30/11 14:43 | Nell | Mission 5 : étape lecture (OCR, statuts, photos en double, 160 jetons visuels sur 160), 15 tests ; fiches M2, M5 et vision | #15, #12 |
 | 30/11 15:30 | Nell | Photos des partenaires téléchargées ; M1 : pas de rafale après une mise en veille (défaut trouvé en répétition) ; assemblage des livrables et versions PDF (outils/livrables.py) | #6 |
 | 30/11 15:31 | Sammy | Mise en place de l'évaluation C5 : matrice de confusion, précision, rappel et couverture ; ajout de 6 tests unitaires | En attente |
-| 30/11 17:10 | Nell | Volet IA : quatre prétraitements comparés, recadrage du bandeau retenu (50 prix justes sur 50, 3 fraudes de plus trouvées) ; branche de Mylène intégrée (conflit résolu, licence CC0 1.0) | #16 |
+| 30/11 17:03 | Nell | Volet IA : quatre prétraitements comparés, recadrage du bandeau retenu (50 prix justes sur 50, 3 fraudes de plus trouvées) ; branche de Mylène intégrée (conflit résolu, licence CC0 1.0) | #16 |
