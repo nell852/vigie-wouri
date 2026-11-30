@@ -76,7 +76,7 @@ class Client:
             if semaphore:
                 semaphore.acquire()
             try:
-                time.sleep(p.reserver(source))
+                p.attendre(source)
                 debut = time.perf_counter()
                 try:
                     r = self.session.request(methode, url, params=params, data=data, json=json, headers=entetes,

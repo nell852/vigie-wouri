@@ -20,7 +20,7 @@ Les requêtes de la Vigie, vers le site Wouri comme vers Wikimedia Commons, pass
 
 1. `verifier(url)` : si l'adresse est sur le site Wouri, le robots.txt est lu une seule fois. Une adresse interdite lève `AccesInterdit` **avant** tout envoi.
 2. Sémaphore de la source : au plus 4 requêtes simultanées pour Wouri, 3 pour Commons.
-3. `reserver(source)` : on attend son créneau. Deux requêtes Wouri sont séparées d'au moins le Crawl-delay (1 s aujourd'hui).
+3. `attendre(source)` : on attend son créneau, et on en reprend un si un 429/503 est arrivé entre-temps. Deux requêtes Wouri sont séparées d'au moins le Crawl-delay (1 s aujourd'hui).
 4. Envoi, **sans suivre les redirections automatiquement**. Chaque saut est vérifié dans le robots.txt, espacé et journalisé.
 5. `noter(...)` : une ligne dans `requetes`, et le jeton de contrôle s'il y en a un.
 6. Réponse 429, 503 ou 5xx : `penaliser(source, attente)`. **Toute** la source est mise en pause (pas seulement cette URL), puis on réessaie, jusqu'à 4 essais.
@@ -69,34 +69,19 @@ Intercepter les requêtes **désactive le cache HTTP** de Chromium. La Vigie gar
 et polices : une seule requête chacun pour tout le parcours. Mesure sur le site G09 : environ 6 s par fiche
 (page, API de la galerie et 2 à 3 images, au rythme de 1 requête par seconde).
 
-### Scrapy (Evra)
+### Scrapy (pont de M1 : `vigie/collecte/scrapy_m1.py`)
 
-Scrapy a son propre moteur de téléchargement. On lui branche la même `Politique` avec un middleware de téléchargement :
+Scrapy a son propre moteur de téléchargement. Le middleware `PolitiqueM1Middleware` lui impose la `Politique` : robots.txt, User-Agent, Crawl-delay, pause après un 429/503, journal `requetes`. Dans `settings.py` :
 
 ```python
-from scrapy.exceptions import IgnoreRequest
-from vigie.collecte import AccesInterdit, Politique, regles
-
-class PolitiqueVigieMiddleware:
-    def __init__(self):
-        from vigie.base import db
-        from vigie.config import charger_config
-        self.p = Politique.partagee(charger_config(), db.base())
-
-    def process_request(self, request, spider):
-        try:
-            self.p.verifier(request.url)
-        except AccesInterdit:
-            raise IgnoreRequest(f"robots.txt : {request.url}")
-        request.headers["User-Agent"] = self.p.user_agent(self.p.source(request.url))
-
-    def process_response(self, request, response, spider):
-        self.p.noter(self.p.source(request.url), response.url, response.status, len(response.body), 0,
-                     type_contenu=response.headers.get("Content-Type", b"").decode(), corps=response.body)
-        return response
+DOWNLOAD_DELAY = 0      # le rythme vient de M1 ; par défaut Scrapy varie son délai de 0,5 à 1,5 fois
+DOWNLOADER_MIDDLEWARES = {
+    "wouri_scraper.middlewares.RetryAfterMiddleware": 540,
+    "vigie.collecte.scrapy_m1.PolitiqueM1Middleware": 950,
+}
 ```
 
-Côté réglages Scrapy : `DOWNLOAD_DELAY = politique.delais["wouri"]` (lu après `assurer_robots()`), `CONCURRENT_REQUESTS_PER_DOMAIN`, `RETRY_HTTP_CODES = [429, 500, 502, 503, 504]`, et un middleware qui respecte `Retry-After`. La pénalité passe alors par `politique.penaliser`.
+Scrapy tourne dans un autre processus : il applique les mêmes règles, avec son propre compteur de créneaux. Les étapes s'exécutant l'une après l'autre, le rythme reste respecté.
 
 ## Réglages modifiables (en haut de `vigie/collecte/regles.py`)
 

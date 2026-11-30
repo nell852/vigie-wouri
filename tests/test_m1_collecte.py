@@ -231,3 +231,14 @@ def test_partenaires_et_photos_partenaires(base_test):
                                               "largeur": 800, "jour": "2026-11-30"})
     assert db.lire("SELECT nb_annonces FROM partenaires")[0]["nb_annonces"] == 12
     assert db.lire("SELECT COUNT(*) n FROM photos_partenaires")[0]["n"] == 1
+
+
+def test_429_retarde_aussi_les_requetes_deja_en_attente(serveur, config_test, base_test):
+    """Plusieurs requêtes en parallèle : aucune ne part pendant la pause demandée, même déjà planifiée."""
+    async def scenario():
+        async with ClientAsync(config_test(serveur.url), base_test) as c:
+            await asyncio.gather(c.get("/limite"), *(c.get("/page") for _ in range(3)))
+    asyncio.run(scenario())
+    t_429 = serveur.instants("/limite")[0]
+    suivantes = [t for t, _, _ in serveur.recues if t > t_429]
+    assert len(suivantes) == 4 and min(suivantes) - t_429 >= 2.0 - 0.05
