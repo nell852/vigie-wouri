@@ -7,12 +7,14 @@ Plateforme qui collecte chaque jour les annonces de Wouri Marketplace et leurs i
 
 ## Membres
 
-| Membre | Rôle |
+| Membre | Rôle prévu au départ |
 |---|---|
 | Nell (chef) | M1 collecte commune, schéma de la base, M6 orchestrateur, volet ASI. **Valide et fusionne toutes les pull requests.** |
 | Evra | M2 Scrapy, partie optionnelle (vision) |
 | Sammy | M3 captures, M5 OCR, volet IA, rapport |
 | Mylène | M4 téléchargeur, Commons, volet cyber |
+
+**Tâches réattribuées à Nell en cours de projet** (règle « membre indisponible », ORGANISATION.md) : téléchargeur, EXIF et empreintes (#19, #20), Commons (#21), volet cyber (#22, #23), mesures 304 et miniatures (#24), rapport d'exécution (#18), relevé de `reference.csv` (#26, #27, #28). Qui a fait quoi, daté : [JOURNAL_DE_BORD.md](JOURNAL_DE_BORD.md).
 
 ---
 
@@ -189,6 +191,11 @@ Co-authored-by: Prénom Nom <adresse-github-de-l-autre>
 ```bash
 python -m vigie                  # toutes les étapes, dans l'ordre
 python -m vigie --etape <nom>    # une seule étape
+python -m vigie --liste          # étapes, responsables, modules
+python -m vigie --base-vide      # ⚠️ efface la base et les fichiers produits (soutenance)
+python -m vigie.exploitation.mesures --comparer 1 2          # 304 et volume économisé
+python outils/repetition.py --groupe G97 --secret essai      # répétition de la soutenance, données à part
+python outils/journal.py         # réassemble JOURNAL_DE_BORD.md
 pytest                           # tests hors ligne (sans le site)
 ```
 
