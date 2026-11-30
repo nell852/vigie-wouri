@@ -44,7 +44,7 @@ ETAPES: list[Etape] = [
     Etape("captures", "vigie.rendu.captures", "Sammy", "captures Playwright des fiches"),
     Etape("espace_partenaire", "vigie.rendu.espace_partenaire", "Sammy", "statistiques de l'API interne"),
     Etape("telechargements", "vigie.images.etape", "Nell", "photos des annonces, empreintes, EXIF"),
-    Etape("commons", "vigie.commons.etape", "Mylène", "images libres de Wikimedia Commons"),
+    Etape("commons", "vigie.commons.etape", "Nell", "images libres de Wikimedia Commons"),
     Etape("lecture", "vigie.lecture.etape", "Sammy", "OCR des prix, vérifications, suspectes"),
     Etape("securite", "vigie.securite.etape", "Nell", "photos avec GPS, robot du 14 novembre"),
     Etape("vision", "vigie.vision.etape", "Evra", "modèle de vision local (optionnel)"),

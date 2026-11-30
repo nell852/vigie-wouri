@@ -44,9 +44,20 @@ Tests du module : `pytest tests/test_m1_collecte.py tests/test_m1_navigateur.py`
 
 Commande : `python -m vigie --etape telechargements`. Tests : `pytest tests/test_m4_images.py` (9 tests : EXIF, GPS, 304, refus d'un HTML déguisé en image, reprise après coupure, robots.txt, pHash).
 
-### Wikimedia Commons (Mylène)
+### Wikimedia Commons (Nell, tâche reprise)
 
-*(à compléter par Mylène)*
+| Mesure (30/11) | Valeur |
+|---|---:|
+| Fichiers listés dans les catégories Douala, Yaoundé et Bafoussam | 986 distincts |
+| Images retenues (12 par ville, réglage `MAX_PAR_VILLE`) | 36 |
+| Volume des miniatures (800 px au plus) | 6,9 Mo |
+| Requêtes | 57, aucune réponse 429 |
+| Durée, 1er passage / 2e passage | 249 s / 86 s |
+| Réponses 304 au 2e passage | 36 sur 36, 6,9 Mo économisés |
+
+Licences autorisées : domaine public, CC0, CC BY, CC BY-SA. Les licences trouvées étaient toutes autorisées ; les fichiers écartés le sont pour leur format ou faute d'auteur. Le refus de CC BY-NC, CC BY-ND, GFDL et licence absente est vérifié par les tests.
+Limite : les 12 images sont les premières par ordre alphabétique, sans jugement sur leur intérêt pour illustrer une ville.
+Commande : `python -m vigie --etape commons`. Tests : `pytest tests/test_m4_commons.py` (16 cas).
 
 ## Mission 5 : lecture des captures (Sammy)
 
