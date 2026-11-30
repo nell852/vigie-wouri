@@ -25,6 +25,7 @@ from vigie.collecte import regles
 from vigie.collecte.politique import Politique
 
 SAUTS_MAX = 5
+STATUTS_REDIRECTION = {301, 302, 303, 307, 308}      # 304 n'est PAS une redirection (httpx2 la range parmi elles)
 ERREURS_TEMPORAIRES = (httpx2.TransportError,)
 logging.getLogger("httpx2").setLevel(logging.WARNING)   # notre propre journal (table requetes) suffit
 
@@ -61,7 +62,7 @@ class ClientAsync:
         url = self.url(url_ou_chemin)
         for _ in range(SAUTS_MAX + 1):
             r, source, debut = await self._ouvrir(url, params, headers)
-            if not r.is_redirect:
+            if not _redirection(r):
                 break
             await r.aclose()
             url, params = urljoin(url, r.headers["Location"]), None
@@ -102,7 +103,7 @@ class ClientAsync:
                 if essai < self.essais_max:
                     await r.aclose()
                     continue
-            if r.is_redirect:
+            if _redirection(r):
                 self._noter(source, r, debut)
             return r, source, debut
         return r, source, debut
@@ -125,6 +126,10 @@ class ClientAsync:
 
     async def __aexit__(self, *exc) -> None:
         await self.fermer()
+
+
+def _redirection(r: httpx2.Response) -> bool:
+    return r.status_code in STATUTS_REDIRECTION and "Location" in r.headers
 
 
 def _lu(r: httpx2.Response) -> bool:
