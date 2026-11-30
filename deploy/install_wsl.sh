@@ -42,7 +42,7 @@ echo "== 3. Copie de l'application (sans données)"
 mkdir -p "$APP"
 tar -C "$SRC" --exclude=.git --exclude=donnees/vigie.db\* --exclude=donnees/images --exclude=donnees/captures \
     --exclude=donnees/commons --exclude=donnees/mesures --exclude=donnees/rapports --exclude=journaux \
-    --exclude=__pycache__ --exclude=.pytest_cache --exclude=.venv -cf - . | tar -C "$APP" -xf -
+    --exclude=__pycache__ --exclude=.pytest_cache --exclude=.venv --exclude=repetitions -cf - . | tar -C "$APP" -xf -
 mkdir -p "$APP/donnees" "$APP/journaux"
 chmod +x "$APP"/deploy/*.sh
 

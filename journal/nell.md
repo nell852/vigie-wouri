@@ -15,3 +15,4 @@
 | 30/11 02:15 | Rapport d'exécution HTML repris (rééquilibrage) : chiffres, annonces signalées avec capture, doublons, photos GPS, crédits Commons, erreurs, miniatures ; modèle de PR plus clair | rapport |
 | 30/11 03:00 | M1 : navigateur Playwright soumis à la politique (robots, Crawl-delay, UA, journal, jetons, cache statique) pour les captures de Sammy ; test de la collecte d'Evra corrigée (160 annonces) | navigateur |
 | 30/11 04:00 | Relevé manuel des 30 annonces restantes de reference.csv (40/40, dont 4 photos reprises d'autres annonces) ; colonnes remises dans le format documenté | relevé |
+| 30/11 04:15 | Intégrations n° 1 et 2 (mesures ASI : 325 réponses 304, 23,5 Mo économisés), resultats.md (M1, M4, M6, ASI), procédure du jour J et script de répétition de la soutenance | soutenance |
