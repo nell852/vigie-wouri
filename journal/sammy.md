@@ -2,3 +2,4 @@
 
 | Date et heure | Ce que j'ai fait | PR |
 |---|---|---|
+| 30/11 01:30 | Connexion à l'espace partenaire (jeton CSRF) et rejeu de l'API des statistiques | #39 |
