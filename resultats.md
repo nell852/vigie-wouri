@@ -87,7 +87,7 @@ Commande : `python -m vigie --etape commons`. Tests : `pytest tests/test_m4_comm
 | Mesure (site G09) | Valeur |
 |---|---:|
 | Captures lues par Tesseract 5.4.0 | 160 sur 160, 0 illisible |
-| Durée de l'étape | 24 s (0,37 s d'OCR par capture, 4 en parallèle) |
+| Durée de l'étape | 41 s (0,7 s par capture, plusieurs lectures pour un bandeau, 4 en parallèle) |
 | **Prix correctement lus sur l'échantillon de référence** | **50 sur 50 (100 %)**, 49 sans prétraitement |
 | Annonces conformes / suspectes | 135 / 25 |
 | Suspectes pour un écart de prix | 9 : a0003, a0016, a0031, a0047, a0051, a0082, a0086, a0104, a0151 |
@@ -172,7 +172,27 @@ Commande : `python -m vigie --etape securite`. Tests : `pytest tests/test_cyber.
 
 ## Volet ASI (Nell)
 
-### Durée et fichiers de chaque étape (exécution complète n° 1)
+### Exécution complète n° 15 : les 11 étapes, sur la base déjà remplie (livrable)
+
+| Étape | Durée | Fichiers produits | Taille | Requêtes |
+|---|---:|---:|---:|---:|
+| collecte | 302,9 s | 0 | 0 o | 297 |
+| captures | 805,8 s | 160 | 33,7 Mo | 599 |
+| espace_partenaire | 3,8 s | 0 | 0 o | 4 |
+| telechargements | 347,1 s | 0 | 0 o | 343 |
+| commons | 26,3 s | 0 | 0 o | 57 |
+| lecture | 38,5 s | 1 | 256 o | 0 |
+| securite | 6,8 s | 18 | 2,5 Mo | 7 |
+| vision (50 annonces déjà analysées) | 0,6 s | 1 | 278 o | 0 |
+| rapport | 0,8 s | 25 | 244,4 Ko | 0 |
+| purge | 0,4 s | 0 | 0 o | 0 |
+| mesures | 0,4 s | 2 | 5,3 Ko | 0 |
+| **Total** | **1 533,3 s** | | | **1 307** |
+
+379 réponses 304, 24,6 Mo économisés. L'étape lecture a été relancée ensuite avec le prétraitement retenu (exécution n° 16), et le rapport régénéré.
+Répétition sur base vide avec un autre code et un autre secret (G97) : 11 étapes réussies, 148 annonces, 148 jetons visuels, 804 jetons en tout.
+
+### Durée et fichiers de chaque étape (exécution n° 1, premières étapes livrées)
 
 | Étape | Durée | Fichiers produits | Taille | Requêtes |
 |---|---:|---:|---:|---:|
@@ -239,7 +259,7 @@ Commande : `python -m vigie.exploitation.mesures --comparer 1 2`.
 | Méthode (50 annonces de référence) | Annonces traitées | Prix justes | Taux | Temps moyen par capture |
 |---|---:|---:|---:|---:|
 | qwen3-vl:2b | 50/50, 50 réponses valides | 46 | 92,0 % | 36,3 s |
-| OCR Tesseract (recadrage du bandeau) | 50/50 | 50 | 100,0 % | 0,4 s |
+| OCR Tesseract (recadrage du bandeau) | 50/50 | 50 | 100,0 % | 0,7 s |
 
 **Lecture du résultat.** Les 4 erreurs sont exactement les 4 annonces dont le bandeau diffère du prix de la fiche (a0016, a0047, a0082, a0151) : le modèle y donne le prix de la fiche, alors qu'il signale bien la présence du bandeau. Sur les annonces à écart de prix, il lit donc **0 prix sur 4**, contre 4 sur 4 pour l'OCR. Le taux de 92 % ne dit rien de sa capacité à détecter une fraude.
 
