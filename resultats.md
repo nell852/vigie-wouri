@@ -67,9 +67,31 @@ Commande : `python -m vigie --etape telechargements`. Tests : `pytest tests/test
 
 *(à compléter par Sammy : 3 prétraitements, taux de prix bien lus, matrice de confusion, précision, rappel)*
 
-## Volet cybersécurité (Mylène)
+## Volet cybersécurité (Nell, tâches reprises)
 
-*(à compléter par Mylène : liste des 14 photos avec GPS, nettoyage EXIF, robot du 14 novembre)*
+### Photos contenant une position GPS
+
+14 photos sur 325, 5 modèles d'appareils. Liste (annonce, partenaire, latitude, longitude, appareil) : `donnees/securite/photos_gps.csv`, et section dédiée du rapport. Les 14 copies nettoyées ne contiennent plus aucune métadonnée. Test : `test_aucune_metadonnee_apres_nettoyage`.
+
+### Robot du 14 novembre
+
+| Mesure | Valeur |
+|---|---|
+| Adresse IP | 41.205.76.26 |
+| User-Agent | `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36` |
+| Période | 14 h 03 min 18 s à 14 h 09 min 07 s |
+| Requêtes | 1 294 sur 3 779 (73 adresses IP) |
+| Débit maximal | 228 par minute d'horloge (231 sur 60 s glissantes) |
+| Part des images | 86,6 % (1 120) |
+| Adresses interdites par le robots.txt | 145 |
+| Réponses 429 | 46 |
+
+| Règle | Signalés | Humains accusés à tort |
+|---|---:|---:|
+| Débit seul (≥ 60 en 60 s) | 2 | 1 (41.202.91.16) |
+| Débit ET (≥ 50 % d'images OU adresse interdite) | **1** | **0** |
+
+Commande : `python -m vigie --etape securite`. Tests : `pytest tests/test_cyber.py` (7 tests).
 
 ## Volet ASI (Nell)
 
